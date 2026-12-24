@@ -10,6 +10,8 @@ parameters:
     analyse:
       - src/V1
       - src/V2
+      - src/Interop/V1
+      - src/Interop/V2
   ignoreErrors:
     - '#^Call to function method_exists\(\) with ReflectionMethod and ''hasReturnType'' will always evaluate to true\.$#'
     - '#^Parameter \#1 \$code of method Psr\\Http\\Message\\ResponseInterface\:\:withStatus\(\) expects int, string given\.$#'

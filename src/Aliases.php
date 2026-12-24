@@ -8,9 +8,10 @@
 // @codeCoverageIgnoreStart
 use Zapheus\Bridge\Psr\Version;
 
-$ns = 'Zapheus\Bridge\Psr';
-
 $number = Version::isVersion2() ? '\V2' : '\V1';
+
+// Aliases for the PSR-07 implementation -----
+$ns = 'Zapheus\Bridge\Psr';
 
 $orig = $ns . $number . '\Message';
 class_alias($orig, $ns . '\PsrMessage');
@@ -32,4 +33,15 @@ class_alias($orig, $ns . '\PsrUploadedFile');
 
 $orig = $ns . $number . '\Uri';
 class_alias($orig, $ns . '\PsrUri');
+// -------------------------------------------
+
+// Aliases for the Interop implementation ---
+$in = 'Zapheus\Bridge\Psr\Interop';
+
+$orig = $in . $number . '\Stream';
+class_alias($orig, $in . '\PsrStream');
+
+$orig = $in . $number . '\UploadedFile';
+class_alias($orig, $in . '\PsrUploadedFile');
+// ------------------------------------------
 // @codeCoverageIgnoreEnd

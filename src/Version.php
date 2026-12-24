@@ -20,18 +20,26 @@ class Version
     }
 
     /**
-     * @param string $name
+     * @param string      $name
+     * @param string|null $namespace
      *
      * @return void
      */
-    public static function register($name)
+    public static function register($name, $namespace = null)
     {
-        $ns = __NAMESPACE__;
+        $ns = $namespace === null ? __NAMESPACE__ : $namespace;
 
         $num = static::isVersion2() ? '\V2' : '\V1';
 
+        $alias = $ns . '\Psr' . $name;
+
+        if (class_exists($alias, false))
+        {
+            return;
+        }
+
         $orig = $ns . $num . '\\' . $name;
 
-        class_alias($orig, $ns . '\Psr' . $name);
+        class_alias($orig, $alias);
     }
 }
