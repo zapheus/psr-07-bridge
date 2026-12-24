@@ -3,16 +3,14 @@
 namespace Zapheus\Bridge\Psr\Zapheus;
 
 use Psr\Http\Message\UploadedFileInterface;
-use Zapheus\Http\Message\FileInterface;
-use Zapheus\Http\Message\File as BaseFile;
+use Zapheus\Contract\Http\Message\File as Contract;
 
 /**
- * PSR-07 to Zapheus Uploaded File Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class File extends BaseFile
+class File implements Contract
 {
     /**
      * @var \Psr\Http\Message\UploadedFileInterface
@@ -27,38 +25,70 @@ class File extends BaseFile
     public function __construct(UploadedFileInterface $file)
     {
         $this->psr = $file;
-
-        $this->type = $file->getClientMediaType();
-
-        $this->name = $file->getClientFilename();
-
-        $this->size = (integer) $file->getSize();
-
-        $this->error = $file->getError();
     }
 
     /**
-     * Returns a stream representing the uploaded file.
+     * Retrieve a stream representing the uploaded file.
      *
-     * @return \Psr\Http\Message\StreamInterface
-     *
+     * @return \Zapheus\Contract\Http\Message\Stream
      * @throws \RuntimeException
      */
-    public function stream()
+    public function getStream()
     {
         return new Stream($this->psr->getStream());
     }
 
     /**
-     * Moves the uploaded file to a new location.
+     * Move the uploaded file to a new location.
      *
-     * @param string $target
+     * @param string $targetPath
      *
+     * @return void
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
-    public function move($target)
+    public function moveTo($targetPath)
     {
-        $this->psr->moveTo($target);
+        $this->psr->moveTo($targetPath);
+    }
+
+    /**
+     * Retrieve the file size.
+     *
+     * @return integer|null
+     */
+    public function getSize()
+    {
+        return $this->psr->getSize();
+    }
+
+    /**
+     * Retrieve the error associated with the uploaded file.
+     *
+     * @return integer
+     */
+    public function getError()
+    {
+        return $this->psr->getError();
+    }
+
+    /**
+     * Retrieve the filename sent by the client.
+     *
+     * @return string|null
+     */
+    public function getClientFilename()
+    {
+        return $this->psr->getClientFilename();
+    }
+
+    /**
+     * Retrieve the media type sent by the client.
+     *
+     * @return string|null
+     */
+    public function getClientMediaType()
+    {
+        return $this->psr->getClientMediaType();
     }
 }

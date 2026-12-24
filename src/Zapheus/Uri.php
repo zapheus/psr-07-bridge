@@ -3,22 +3,15 @@
 namespace Zapheus\Bridge\Psr\Zapheus;
 
 use Psr\Http\Message\UriInterface;
-use Zapheus\Http\Message\Uri as BaseUri;
-use Zapheus\Http\Message\UriInterface as ZapheusUriInterface;
+use Zapheus\Http\Message\Uri as Zapheus;
 
 /**
- * PSR-07 to Zapheus URI Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Uri extends BaseUri implements ZapheusUriInterface
+class Uri extends Zapheus
 {
-    /**
-     * @var string
-     */
-    protected $authority;
-
     /**
      * Initializes the URI instance.
      *
@@ -26,22 +19,6 @@ class Uri extends BaseUri implements ZapheusUriInterface
      */
     public function __construct(UriInterface $uri)
     {
-        $this->fragment = $uri->getFragment();
-
-        $this->query = $uri->getQuery();
-
-        $this->authority = $uri->getAuthority();
-
-        $this->host = $uri->getHost();
-
-        $this->path = $uri->getPath();
-
-        $this->port = $uri->getPort();
-
-        $this->scheme = $uri->getScheme();
-
-        $this->user = $uri->getUserInfo();
-
-        $this->uri = $uri->__toString();
+        parent::__construct($uri->__toString());
     }
 }

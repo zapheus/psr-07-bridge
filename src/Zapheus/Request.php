@@ -2,67 +2,75 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Psr\Http\Message\ServerRequestInterface;
-use Zapheus\Http\Message\Request as ZapheusRequest;
+use Zapheus\Bridge\Psr\ServerRequest as PsrRequest;
+use Zapheus\Http\Message\Request as Zapheus;
 
 /**
- * PSR-07 to Zapheus Server Request Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Request extends ZapheusRequest
+class Request extends Zapheus
 {
     /**
      * Initializes the server request instance.
      *
-     * @param \Psr\Http\Message\ServerRequestInterface $request
+     * @param \Zapheus\Bridge\Psr\ServerRequest $request
      */
-    public function __construct(ServerRequestInterface $request)
+    public function __construct(PsrRequest $request)
     {
-        $this->data = $request->getParsedBody();
+        $method = $request->getMethod();
 
-        $this->cookies = $request->getCookieParams();
+        $target = $request->getRequestTarget();
 
-        $this->server = $request->getServerParams();
+        $server = $request->getServerParams();
 
-        $this->files = $this->uploaded($request);
+        $cookies = $request->getCookieParams();
 
-        $this->attributes = $request->getAttributes();
+        $data = $request->getParsedBody();
 
-        $this->queries = $request->getQueryParams();
+        $data = is_array($data) ? $data : array();
 
-        $this->headers = (array) $request->getHeaders();
+        $files = $this->uploaded($request);
 
-        $this->uri = new Uri($request->getUri());
+        $queries = $request->getQueryParams();
 
-        $this->stream = new Stream($request->getBody());
+        $attributes = $request->getAttributes();
 
-        $this->version = $request->getProtocolVersion();
+        $headers = $request->getHeaders();
+
+        $version = $request->getProtocolVersion();
+
+        parent::__construct($method, $target, $server, $cookies, $data, $files, $queries, $attributes, $headers, $version);
+
+        $this->setUri(new Uri($request->getUri()));
+
+        $this->setStream(new Stream($request->getBody()));
     }
 
     /**
      * Returns an array of uploaded files.
      *
-     * @param  \Psr\Http\Message\ServerRequestInterface $request
-     * @return \Zapheus\Http\Message\FileInterface[]
+     * @param \Zapheus\Bridge\Psr\ServerRequest $request
+     *
+     * @return array<string, \Zapheus\Contract\Http\Message\File[]>
      */
-    protected function uploaded(ServerRequestInterface $request)
+    protected function uploaded(PsrRequest $request)
     {
         list($items, $uploaded) = array(array(), array());
 
         $items = $request->getUploadedFiles();
 
-        foreach ((array) $items as $key => $files)
+        foreach ($items as $key => $files)
         {
             $uploaded[$key] = array();
 
-            foreach ((array) $files as $file)
+            foreach ($files as $file)
             {
                 array_push($uploaded[$key], new File($file));
             }
         }
 
-        return (array) $uploaded;
+        return $uploaded;
     }
 }

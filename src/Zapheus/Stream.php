@@ -2,16 +2,15 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Psr\Http\Message\StreamInterface as PsrStreamInterface;
-use Zapheus\Http\Message\StreamInterface;
+use Psr\Http\Message\StreamInterface;
+use Zapheus\Contract\Http\Message\Stream as Contract;
 
 /**
- * PSR-07 to Zapheus Stream Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Stream implements StreamInterface
+class Stream implements Contract
 {
     /**
      * @var \Psr\Http\Message\StreamInterface
@@ -23,7 +22,7 @@ class Stream implements StreamInterface
      *
      * @param \Psr\Http\Message\StreamInterface $stream
      */
-    public function __construct(PsrStreamInterface $stream)
+    public function __construct(StreamInterface $stream)
     {
         $this->stream = $stream;
     }
@@ -52,10 +51,9 @@ class Stream implements StreamInterface
      * Returns the remaining contents in a string.
      *
      * @return string
-     *
      * @throws \RuntimeException
      */
-    public function contents()
+    public function getContents()
     {
         return $this->stream->getContents();
     }
@@ -63,9 +61,9 @@ class Stream implements StreamInterface
     /**
      * Read data from the stream.
      *
-     * @param  integer $length
-     * @return string
+     * @param integer $length
      *
+     * @return string
      * @throws \RuntimeException
      */
     public function read($length)
@@ -76,19 +74,20 @@ class Stream implements StreamInterface
     /**
      * Seek to the beginning of the stream.
      *
+     * @return void
      * @throws \RuntimeException
      */
     public function rewind()
     {
-        return $this->stream->rewind();
+        $this->stream->rewind();
     }
 
     /**
      * Write data to the stream.
      *
-     * @param  string $string
-     * @return integer
+     * @param string $string
      *
+     * @return integer
      * @throws \RuntimeException
      */
     public function write($string)
