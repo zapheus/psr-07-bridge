@@ -33,13 +33,11 @@ class Version
 
         $alias = $ns . '\Psr' . $name;
 
-        if (class_exists($alias, false))
+        if (! class_exists($alias, false))
         {
-            return;
+            $orig = $ns . $num . '\\' . $name;
+
+            class_alias($orig, $alias);
         }
-
-        $orig = $ns . $num . '\\' . $name;
-
-        class_alias($orig, $alias);
     }
 }
