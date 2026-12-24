@@ -6,7 +6,7 @@
 [![Coverage Status][ico-coverage]][link-coverage]
 [![Total Downloads][ico-downloads]][link-downloads]
 
-Converts [PSR-07](http://www.php-fig.org/psr/psr-7) packages to [Zapheus](https://github.com/zapheus/zapheus) HTTP messages and vice versa. Also contains an implementation of [PSR-07](http://www.php-fig.org/psr/psr-7).
+Converts [PSR-07](http://www.php-fig.org/psr/psr-7) packages to [Zapheus](https://roug.in/zapheus/) HTTP messages and vice versa with its own PSR-07 implementation.
 
 ## Installation
 
@@ -18,21 +18,30 @@ $ composer require zapheus/psr-07-bridge
 
 ## Basic usage
 
-### PSR-07 to Zapheus
+The bridge converts messages in both directions, and also ships its own
+[PSR-07](http://www.php-fig.org/psr/psr-7) implementation under the
+`Zapheus\Bridge\Psr` namespace (`ServerRequest`, `Response`, `Stream`,
+`Uri`, and `UploadedFile`).
+
+### PSR to Zapheus
+
+Build a PSR-07 server request from the PHP superglobals, then wrap it in a
+Zapheus request:
 
 ``` php
 use Zapheus\Bridge\Psr\ServerRequest;
 use Zapheus\Bridge\Psr\Zapheus\Request;
 
-// A PSR-7 server request from the PHP superglobals -----------------
+/** @var \Psr\Http\Message\ServerRequestInterface */
 $psr = new ServerRequest($_SERVER, $_COOKIE, $_GET, $_FILES, $_POST);
-// ------------------------------------------------------------------
 
 /** @var \Zapheus\Contract\Http\Message\Request */
 $request = new Request($psr);
 ```
 
-### Zapheus to PSR-07
+### Zapheus to PSR
+
+Wrap a Zapheus request back into a PSR-7 server request:
 
 ``` php
 use Zapheus\Bridge\Psr\Interop\ServerRequest;
@@ -54,6 +63,33 @@ $zapheus = $app->get(Request::class);
 
 /** @var \Psr\Http\Message\ServerRequestInterface */
 $request = new ServerRequest($zapheus);
+```
+
+### Standalone PSR-07 implementation
+
+The bridge's own PSR-07 classes can also be used directly:
+
+``` php
+use Zapheus\Bridge\Psr\Response;
+use Zapheus\Bridge\Psr\Stream;
+
+// Writes to a stream body -------
+$file = fopen('php://temp', 'r+');
+
+$body = new Stream($file);
+
+$body->write('Hello world');
+// -------------------------------
+
+$response = new Response(200, $body);
+
+// Returns the "Hello world" text ---
+echo (string) $response->getBody();
+// ----------------------------------
+
+// Returns an HTTP 200 status code ---
+echo $response->getStatusCode();
+// -----------------------------------
 ```
 
 ## Changelog
