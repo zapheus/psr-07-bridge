@@ -14,9 +14,15 @@ class Version
      */
     public static function isVersion2()
     {
-        $method = new \ReflectionMethod('Psr\Http\Message\MessageInterface', 'getProtocolVersion');
+        $class = 'Psr\Http\Message\MessageInterface';
 
-        return method_exists($method, 'hasReturnType') && $method->hasReturnType();
+        $method = 'getProtocolVersion';
+
+        $method = new \ReflectionMethod($class, $method);
+
+        $exists = method_exists($method, 'hasReturnType');
+
+        return $exists && $method->hasReturnType();
     }
 
     /**
