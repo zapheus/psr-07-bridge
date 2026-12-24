@@ -129,6 +129,20 @@ class StreamTest extends Testcase
     /**
      * @return void
      */
+    public function test_passed_if_size_is_null_after_detach()
+    {
+        // Detach the underlying resource first ---
+        $this->self->detach();
+        // ----------------------------------------
+
+        // Verify the size is null without a stream ---
+        $this->assertNull($this->self->getSize());
+        // -------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
     public function test_passed_if_stream_is_read()
     {
         $expect = 'Lore';
