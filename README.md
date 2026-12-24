@@ -65,7 +65,7 @@ $zapheus = $app->get(Request::class);
 $request = new ServerRequest($zapheus);
 ```
 
-### Standalone PSR-07 implementation
+### Standalone PSR implementation
 
 The bridge's own PSR-07 classes can also be used directly:
 
@@ -83,9 +83,9 @@ $body->write('Hello world');
 
 $response = new Response(200, $body);
 
-// Returns the "Hello world" text ---
-echo (string) $response->getBody();
-// ----------------------------------
+// Returns the "Hello world" text ------
+echo $response->getBody()->__toString();
+// -------------------------------------
 
 // Returns an HTTP 200 status code ---
 echo $response->getStatusCode();
