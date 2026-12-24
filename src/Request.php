@@ -3,14 +3,12 @@
 namespace Zapheus\Bridge\Psr;
 
 use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 
 /**
- * Request
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Request extends Message implements RequestInterface
 {
@@ -36,10 +34,10 @@ class Request extends Message implements RequestInterface
      * @param string                                 $target
      * @param \Psr\Http\Message\UriInterface|null    $uri
      * @param \Psr\Http\Message\StreamInterface|null $body
-     * @param array                                  $headers
+     * @param array<string, string[]>                $headers
      * @param string                                 $version
      */
-    public function __construct($method = 'GET', $target = '/', UriInterface $uri = null, StreamInterface $body = null, array $headers = array(), $version = '1.1')
+    public function __construct($method = 'GET', $target = '/', $uri = null, $body = null, array $headers = array(), $version = '1.1')
     {
         parent::__construct($body, $headers, $version);
 
@@ -83,9 +81,9 @@ class Request extends Message implements RequestInterface
     /**
      * Returns an instance with the provided HTTP method.
      *
-     * @param  string $method
-     * @return static
+     * @param string $method
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withMethod($method)
@@ -102,7 +100,8 @@ class Request extends Message implements RequestInterface
     /**
      * Returns an instance with the specific request-target.
      *
-     * @param  mixed $target
+     * @param string $target
+     *
      * @return static
      */
     public function withRequestTarget($target)
@@ -117,8 +116,9 @@ class Request extends Message implements RequestInterface
     /**
      * Returns an instance with the provided URI.
      *
-     * @param  \Psr\Http\Message\UriInterface $uri
-     * @param  boolean                        $preserve
+     * @param \Psr\Http\Message\UriInterface $uri
+     * @param boolean                        $preserve
+     *
      * @return static
      */
     public function withUri(UriInterface $uri, $preserve = false)
@@ -133,7 +133,7 @@ class Request extends Message implements RequestInterface
 
             $host = $uri->getPort() ? $port : $host;
 
-            $static->headers['Host'] = (array) $host;
+            $static->headers['Host'] = array($host);
         }
 
         return $static;

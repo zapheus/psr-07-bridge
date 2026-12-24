@@ -5,10 +5,9 @@ namespace Zapheus\Bridge\Psr;
 use Psr\Http\Message\UploadedFileInterface;
 
 /**
- * Uploaded File
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class UploadedFile implements UploadedFileInterface
 {
@@ -28,12 +27,12 @@ class UploadedFile implements UploadedFileInterface
     protected $error;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $name;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $media;
 
@@ -103,7 +102,6 @@ class UploadedFile implements UploadedFileInterface
      * Retrieves a stream representing the uploaded file.
      *
      * @return \Psr\Http\Message\StreamInterface
-     *
      * @throws \RuntimeException
      */
     public function getStream()
@@ -122,6 +120,7 @@ class UploadedFile implements UploadedFileInterface
      *
      * @param string $target
      *
+     * @return void
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
@@ -136,27 +135,23 @@ class UploadedFile implements UploadedFileInterface
     /**
      * Parses the $_FILES into multiple \File instances.
      *
-     * @param  array $uploaded
-     * @param  array $files
-     * @return \Zapheus\Http\Message\FileInterface[]
+     * @param array<string, array{tmp_name: array<int|string, string>|string, size: array<int|string, int>|int, error: array<int|string, int>|int, name: array<int|string, string>|string, type: array<int|string, string>|string}> $uploaded
+     * @param array<string, \Psr\Http\Message\UploadedFileInterface[]>                                                                                                                                                              $files
+     *
+     * @return array<string, \Psr\Http\Message\UploadedFileInterface[]>
      */
     public static function normalize(array $uploaded, $files = array())
     {
         foreach (self::diverse($uploaded) as $name => $file)
         {
-            list($files[$name], $items) = array($file, array());
+            $items = array();
 
-            if (isset($file['name']) === true)
+            foreach ($file['name'] as $key => $value)
             {
-                foreach ($file['name'] as $key => $value)
-                {
-                    $instance = self::create($file, $key);
-
-                    array_push($items, $instance);
-                }
-
-                $files[$name] = (array) $items;
+                array_push($items, self::create($file, $key));
             }
+
+            $files[$name] = $items;
         }
 
         return $files;
@@ -165,9 +160,10 @@ class UploadedFile implements UploadedFileInterface
     /**
      * Creates a new UploadedFile instance.
      *
-     * @param  array   $file
-     * @param  integer $key
-     * @return \Psr\Http\Message\UploadedFile
+     * @param array{tmp_name: array<int|string, string>, size: array<int|string, int>, error: array<int|string, int>, name: array<int|string, string>, type: array<int|string, string>} $file
+     * @param integer|string                                                                                                                                                            $key
+     *
+     * @return \Psr\Http\Message\UploadedFileInterface
      */
     protected static function create(array $file, $key)
     {
@@ -187,8 +183,9 @@ class UploadedFile implements UploadedFileInterface
     /**
      * Diverse the $_FILES into a consistent result.
      *
-     * @param  array $uploaded
-     * @return array
+     * @param array<string, array{tmp_name: array<int|string, string>|string, size: array<int|string, int>|int, error: array<int|string, int>|int, name: array<int|string, string>|string, type: array<int|string, string>|string}> $uploaded
+     *
+     * @return array<string, array{tmp_name: array<int|string, string>, size: array<int|string, int>, error: array<int|string, int>, name: array<int|string, string>, type: array<int|string, string>}>
      */
     protected static function diverse(array $uploaded)
     {
@@ -196,12 +193,13 @@ class UploadedFile implements UploadedFileInterface
 
         foreach ($uploaded as $file => $item)
         {
-            foreach ($item as $key => $value)
-            {
-                $diversed = (array) $value;
-
-                $result[$file][$key] = $diversed;
-            }
+            $result[$file] = array(
+                'tmp_name' => is_array($item['tmp_name']) ? $item['tmp_name'] : array($item['tmp_name']),
+                'size' => is_array($item['size']) ? $item['size'] : array($item['size']),
+                'error' => is_array($item['error']) ? $item['error'] : array($item['error']),
+                'name' => is_array($item['name']) ? $item['name'] : array($item['name']),
+                'type' => is_array($item['type']) ? $item['type'] : array($item['type']),
+            );
         }
 
         return $result;

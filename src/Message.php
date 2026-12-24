@@ -6,10 +6,9 @@ use Psr\Http\Message\MessageInterface;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * Message
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Message implements MessageInterface
 {
@@ -19,7 +18,7 @@ class Message implements MessageInterface
     protected $body;
 
     /**
-     * @var array
+     * @var array<string, string[]>
      */
     protected $headers = array();
 
@@ -32,10 +31,10 @@ class Message implements MessageInterface
      * Initializes the message instance.
      *
      * @param \Psr\Http\Message\StreamInterface|null $body
-     * @param array                                  $headers
+     * @param array<string, string[]>                $headers
      * @param string                                 $version
      */
-    public function __construct(StreamInterface $body = null, array $headers = array(), $version = '1.1')
+    public function __construct($body = null, array $headers = array(), $version = '1.1')
     {
         if ($body === null)
         {
@@ -66,7 +65,8 @@ class Message implements MessageInterface
     /**
      * Retrieves a message header value by the given case-insensitive name.
      *
-     * @param  string $name
+     * @param string $name
+     *
      * @return string[]
      */
     public function getHeader($name)
@@ -77,7 +77,8 @@ class Message implements MessageInterface
     /**
      * Retrieves a comma-separated string of the values for a single header.
      *
-     * @param  string $name
+     * @param string $name
+     *
      * @return string
      */
     public function getHeaderLine($name)
@@ -88,7 +89,7 @@ class Message implements MessageInterface
     /**
      * Retrieves all message header values.
      *
-     * @return string[][]
+     * @return array<string, string[]>
      */
     public function getHeaders()
     {
@@ -108,8 +109,9 @@ class Message implements MessageInterface
     /**
      * Retrieves a message header value by the given case-insensitive name.
      *
-     * @param  string $name
-     * @return string[]
+     * @param string $name
+     *
+     * @return boolean
      */
     public function hasHeader($name)
     {
@@ -119,10 +121,10 @@ class Message implements MessageInterface
     /**
      * Returns an instance with the specified header appended with the given value.
      *
-     * @param  string          $name
-     * @param  string|string[] $value
-     * @return static
+     * @param string          $name
+     * @param string|string[] $value
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withAddedHeader($name, $value)
@@ -131,7 +133,11 @@ class Message implements MessageInterface
 
         $static = clone $this;
 
-        $static->headers[$name][] = $value;
+        $existing = isset($this->headers[$name]) ? $this->headers[$name] : array();
+
+        $values = is_array($value) ? $value : array($value);
+
+        $static->headers[$name] = array_merge($existing, $values);
 
         return $static;
     }
@@ -139,9 +145,9 @@ class Message implements MessageInterface
     /**
      * Returns an instance with the specified message body.
      *
-     * @param  \Psr\Http\Message\StreamInterface $body
-     * @return static
+     * @param \Psr\Http\Message\StreamInterface $body
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withBody(StreamInterface $body)
@@ -158,10 +164,10 @@ class Message implements MessageInterface
     /**
      * Returns an instance with the provided value replacing the specified header.
      *
-     * @param  string          $name
-     * @param  string|string[] $value
-     * @return static
+     * @param string          $name
+     * @param string|string[] $value
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withHeader($name, $value)
@@ -170,7 +176,7 @@ class Message implements MessageInterface
 
         $static = clone $this;
 
-        $static->headers[$name] = (array) $value;
+        $static->headers[$name] = is_array($value) ? $value : array($value);
 
         return $static;
     }
@@ -178,7 +184,8 @@ class Message implements MessageInterface
     /**
      * Returns an instance with the specified HTTP protocol version.
      *
-     * @param  string $version
+     * @param string $version
+     *
      * @return static
      */
     public function withProtocolVersion($version)
@@ -193,7 +200,8 @@ class Message implements MessageInterface
     /**
      * Returns an instance without the specified header.
      *
-     * @param  string $name
+     * @param string $name
+     *
      * @return static
      */
     public function withoutHeader($name)

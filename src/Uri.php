@@ -5,10 +5,9 @@ namespace Zapheus\Bridge\Psr;
 use Psr\Http\Message\UriInterface;
 
 /**
- * URI
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Uri implements UriInterface
 {
@@ -21,6 +20,11 @@ class Uri implements UriInterface
      * @var string
      */
     protected $host = '';
+
+    /**
+     * @var string
+     */
+    protected $pass = '';
 
     /**
      * @var string
@@ -61,13 +65,14 @@ class Uri implements UriInterface
     {
         $parts = parse_url($uri) ?: array();
 
-        foreach ($parts as $key => $value) {
+        foreach ($parts as $key => $value)
+        {
             $key === 'user' && $this->user = $value;
 
             $this->$key = $value;
         }
 
-        $this->uri = (string) $uri;
+        $this->uri = $uri;
     }
 
     /**
@@ -89,7 +94,8 @@ class Uri implements UriInterface
     {
         $authority = $this->host;
 
-        if ($this->host !== '' && $this->user !== null) {
+        if ($this->host !== '' && $this->user !== null)
+        {
             $authority = $this->user . '@' . $authority;
 
             $authority = $authority . ':' . $this->port;
@@ -131,7 +137,7 @@ class Uri implements UriInterface
     /**
      * Retrieves the port component of the URI.
      *
-     * @return null|integer
+     * @return integer|null
      */
     public function getPort()
     {
@@ -171,7 +177,8 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified URI fragment.
      *
-     * @param  string $fragment
+     * @param string $fragment
+     *
      * @return static
      */
     public function withFragment($fragment)
@@ -186,9 +193,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified host.
      *
-     * @param  string $host
-     * @return static
+     * @param string $host
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withHost($host)
@@ -205,9 +212,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified path.
      *
-     * @param  string $path
-     * @return static
+     * @param string $path
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withPath($path)
@@ -224,9 +231,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified port.
      *
-     * @param  null|integer $port
-     * @return static
+     * @param integer|null $port
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withPort($port)
@@ -243,9 +250,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified query string.
      *
-     * @param  string $query
-     * @return static
+     * @param string $query
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withQuery($query)
@@ -262,9 +269,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified scheme.
      *
-     * @param  string $scheme
-     * @return static
+     * @param string $scheme
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withScheme($scheme)
@@ -281,8 +288,9 @@ class Uri implements UriInterface
     /**
      * Returns an instance with the specified user information.
      *
-     * @param  string      $user
-     * @param  null|string $password
+     * @param string      $user
+     * @param string|null $password
+     *
      * @return static
      */
     public function withUserInfo($user, $password = null)
@@ -297,7 +305,8 @@ class Uri implements UriInterface
     /**
      * Generates a \Psr\Http\Message\UriInterface from server variables.
      *
-     * @param  array $server
+     * @param array<string, string> $server
+     *
      * @return \Psr\Http\Message\UriInterface
      */
     public static function instance(array $server)
@@ -308,7 +317,7 @@ class Uri implements UriInterface
 
         $url = $http . '://' . $server['SERVER_NAME'];
 
-        $url .= (string) $server['SERVER_PORT'];
+        $url .= $server['SERVER_PORT'];
 
         return new Uri($url . $server['REQUEST_URI']);
     }

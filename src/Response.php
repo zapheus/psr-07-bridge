@@ -3,13 +3,11 @@
 namespace Zapheus\Bridge\Psr;
 
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamInterface;
 
 /**
- * Response
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Response extends Message implements ResponseInterface
 {
@@ -19,7 +17,7 @@ class Response extends Message implements ResponseInterface
     protected $code = 200;
 
     /**
-     * @var array
+     * @var array<int, string>
      */
     protected $codes = array(
         100 => 'Continue',
@@ -96,9 +94,9 @@ class Response extends Message implements ResponseInterface
      * @param integer                                $code
      * @param \Psr\Http\Message\StreamInterface|null $body
      * @param string                                 $version
-     * @param array                                  $headers
+     * @param array<string, string[]>                $headers
      */
-    public function __construct($code = 200, StreamInterface $body = null, array $headers = array(), $version = '1.1')
+    public function __construct($code = 200, $body = null, array $headers = array(), $version = '1.1')
     {
         parent::__construct($body, $headers, $version);
 
@@ -130,10 +128,10 @@ class Response extends Message implements ResponseInterface
     /**
      * Returns an instance with the specified status code and, optionally, reason phrase.
      *
-     * @param  integer $code
-     * @param  string  $reason
-     * @return static
+     * @param integer $code
+     * @param string  $reason
      *
+     * @return static
      * @throws \InvalidArgumentException
      */
     public function withStatus($code, $reason = '')

@@ -5,20 +5,19 @@ namespace Zapheus\Bridge\Psr;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * Stream
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Stream implements StreamInterface
 {
     /**
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $meta = null;
 
     /**
-     * @var array
+     * @var array<int, string>
      */
     protected $readable = array('r', 'r+', 'w+', 'a+', 'x+', 'c+', 'w+b');
 
@@ -33,7 +32,7 @@ class Stream implements StreamInterface
     protected $stream = null;
 
     /**
-     * @var array
+     * @var array<int, string>
      */
     protected $writable = array('r+', 'w', 'w+', 'a', 'a+', 'x', 'x+', 'c', 'c+', 'w+b');
 
@@ -103,7 +102,6 @@ class Stream implements StreamInterface
      * Returns the remaining contents in a string
      *
      * @return string
-     *
      * @throws \RuntimeException
      */
     public function getContents()
@@ -112,7 +110,7 @@ class Stream implements StreamInterface
         {
             $message = 'Could not get contents of stream';
 
-            throw new \RuntimeException((string) $message);
+            throw new \RuntimeException($message);
         }
 
         return stream_get_contents($this->stream);
@@ -121,16 +119,19 @@ class Stream implements StreamInterface
     /**
      * Returns stream metadata as an associative array or retrieve a specific key.
      *
-     * @param  string $key
+     * @param string $key
+     *
      * @return array|mixed|null
      */
     public function getMetadata($key = null)
     {
         isset($this->stream) && $this->meta = stream_get_meta_data($this->stream);
 
-        $metadata = isset($this->meta[$key]) ? $this->meta[$key] : null;
+        $metadata = $key !== null && isset($this->meta[$key]) ? $this->meta[$key] : null;
 
-        return $key === null ? (array) $this->meta : $metadata;
+        $meta = $this->meta === null ? array() : $this->meta;
+
+        return $key === null ? $meta : $metadata;
     }
 
     /**
@@ -142,9 +143,14 @@ class Stream implements StreamInterface
     {
         if (is_null($this->size) === true)
         {
+            if ($this->stream === null)
+            {
+                return null;
+            }
+
             $stats = fstat($this->stream);
 
-            $this->size = $stats['size'];
+            $this->size = $stats === false ? null : $stats['size'];
         }
 
         return $this->size;
@@ -157,7 +163,7 @@ class Stream implements StreamInterface
      */
     public function isReadable()
     {
-        $mode = (string) $this->getMetadata('mode');
+        $mode = $this->getMetadata('mode');
 
         return in_array($mode, $this->readable);
     }
@@ -169,7 +175,7 @@ class Stream implements StreamInterface
      */
     public function isSeekable()
     {
-        return $this->getMetadata('seekable');
+        return (bool) $this->getMetadata('seekable');
     }
 
     /**
@@ -179,7 +185,7 @@ class Stream implements StreamInterface
      */
     public function isWritable()
     {
-        $mode = (string) $this->getMetadata('mode');
+        $mode = $this->getMetadata('mode');
 
         return in_array($mode, $this->writable);
     }
@@ -187,16 +193,23 @@ class Stream implements StreamInterface
     /**
      * Read data from the stream.
      *
-     * @param  integer $length
-     * @return string
+     * @param integer $length
      *
+     * @return string
      * @throws \RuntimeException
      */
     public function read($length)
     {
+        if ($this->stream === null || ! $this->isReadable() || $length < 1)
+        {
+            $message = 'Could not read from stream';
+
+            throw new \RuntimeException($message);
+        }
+
         $data = fread($this->stream, $length);
 
-        if (! $this->isReadable() || $data === false)
+        if ($data === false)
         {
             $message = 'Could not read from stream';
 
@@ -209,6 +222,7 @@ class Stream implements StreamInterface
     /**
      * Seek to the beginning of the stream.
      *
+     * @return void
      * @throws \RuntimeException
      */
     public function rewind()
@@ -222,6 +236,7 @@ class Stream implements StreamInterface
      * @param integer $offset
      * @param integer $whence
      *
+     * @return void
      * @throws \RuntimeException
      */
     public function seek($offset, $whence = SEEK_SET)
@@ -242,7 +257,6 @@ class Stream implements StreamInterface
      * Returns the current position of the file read/write pointer.
      *
      * @return integer
-     *
      * @throws \RuntimeException
      */
     public function tell()
@@ -255,7 +269,7 @@ class Stream implements StreamInterface
         {
             $message = 'Could not get position of pointer in stream';
 
-            throw new \RuntimeException((string) $message);
+            throw new \RuntimeException($message);
         }
 
         return $position;
@@ -264,14 +278,14 @@ class Stream implements StreamInterface
     /**
      * Write data to the stream.
      *
-     * @param  string $string
-     * @return integer
+     * @param string $string
      *
+     * @return integer
      * @throws \RuntimeException
      */
     public function write($string)
     {
-        if ($this->isWritable() === false)
+        if ($this->stream === null || $this->isWritable() === false)
         {
             $message = 'Stream is not writable';
 
@@ -280,6 +294,15 @@ class Stream implements StreamInterface
 
         $this->size = null;
 
-        return fwrite($this->stream, $string);
+        $result = fwrite($this->stream, $string);
+
+        if ($result === false)
+        {
+            $message = 'Could not write to stream';
+
+            throw new \RuntimeException($message);
+        }
+
+        return $result;
     }
 }
