@@ -20,19 +20,15 @@ $ composer require zapheus/psr-07-bridge
 
 ### PSR-07 to Zapheus
 
-Install a PSR-07 compliant package first (e.g [Diactoros](https://github.com/zendframework/zend-diactoros)):
-
-``` bash
-$ composer require zendframework/zend-diactoros
-```
-
 ``` php
+use Zapheus\Bridge\Psr\ServerRequest;
 use Zapheus\Bridge\Psr\Zapheus\Request;
-use Zend\Diactoros\ServerRequestFactory;
 
-$psr = ServerRequestFactory::fromGlobals();
+// A PSR-7 server request from the PHP superglobals -----------------
+$psr = new ServerRequest($_SERVER, $_COOKIE, $_GET, $_FILES, $_POST);
+// ------------------------------------------------------------------
 
-// Zapheus\Http\Message\RequestInterface
+/** @var \Zapheus\Contract\Http\Message\Request */
 $request = new Request($psr);
 ```
 
@@ -41,18 +37,22 @@ $request = new Request($psr);
 ``` php
 use Zapheus\Bridge\Psr\Interop\ServerRequest;
 use Zapheus\Container\Container;
-use Zapheus\Http\Message\RequestInterface;
+use Zapheus\Contract\Http\Message\Request;
 use Zapheus\Http\MessageProvider;
+use Zapheus\Provider\Config;
 
-$interface = RequestInterface::class;
+$app = new Container;
 
-$provider = new MessageProvider;
+// Reads server/query/files from Config ---
+$app->set(Config::class, new Config);
+// ----------------------------------------
 
-$container = $provider->register(new Container);
+$app = (new MessageProvider)->register($app);
 
-$zapheus = $container->get($interface);
+/** @var \Zapheus\Contract\Http\Message\Request */
+$zapheus = $app->get(Request::class);
 
-// Psr\Http\Message\ServerRequestInterface
+/** @var \Psr\Http\Message\ServerRequestInterface */
 $request = new ServerRequest($zapheus);
 ```
 
