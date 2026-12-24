@@ -1,4 +1,4 @@
-# PSR-07 (HTTP Message) Bridge
+# PSR-07 Bridge
 
 [![Latest Version on Packagist][ico-version]][link-packagist]
 [![Software License][ico-license]][link-license]
@@ -6,7 +6,7 @@
 [![Coverage Status][ico-coverage]][link-coverage]
 [![Total Downloads][ico-downloads]][link-downloads]
 
-Converts [PSR-07](http://www.php-fig.org/psr/psr-7) packages to [Zapheus](https://roug.in/zapheus/) HTTP messages and vice versa with its own PSR-07 implementation.
+Converts [PSR-07](http://www.php-fig.org/psr/psr-7) (HTTP Message) packages to [Zapheus](https://roug.in/zapheus/) HTTP messages and vice versa with its own PSR-07 implementation.
 
 ## Installation
 
