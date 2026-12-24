@@ -1,8 +1,8 @@
 {
   "name": "zapheus/psr-07-bridge",
-  "description": "PSR-07 bridge for Zapheus framework.",
-  "keywords": ["bridge", "http-message", "psr-7", "zapheus"],
-  "homepage": "https://zapheus.github.io/psr-bridge/",
+  "description": "PSR-07 bridge for Zapheus.",
+  "keywords": ["http-message", "psr-7", "zapheus"],
+  "homepage": "https://roug.in/zapheus",
   "license": "MIT",
   "authors":
   [
