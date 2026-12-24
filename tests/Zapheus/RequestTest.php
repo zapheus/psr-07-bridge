@@ -2,207 +2,195 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Zapheus\Bridge\Psr\ServerRequest;
-use Zapheus\Bridge\Psr\Stream as PsrStream;
-use Zapheus\Http\Message\File;
-use Zapheus\Http\Message\RequestFactory;
-use Zapheus\Http\Message\Uri;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Factory as Factory;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Request Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class RequestTest extends \PHPUnit_Framework_TestCase
+class RequestTest extends Psr\Testcase
 {
     /**
-     * @var \Zapheus\Http\Message\RequestFactory
-     */
-    protected $factory;
-
-    /**
-     * @var array
-     */
-    protected $files = array('file' => array());
-
-    /**
-     * @var array
+     * @var array<string, string>
      */
     protected $server = array();
 
     /**
-     * Sets up the request instance.
-     *
+     * @var \Zapheus\Http\Factory\Request
+     */
+    protected $self;
+
+    /**
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
-        $_SERVER['REQUEST_METHOD'] = 'GET';
-        $_SERVER['REQUEST_URI'] = '/';
-        $_SERVER['SERVER_NAME'] = 'roug.in';
-        $_SERVER['SERVER_PORT'] = 8000;
+        $server = array(
+            'REQUEST_METHOD' => 'GET',
+            'REQUEST_URI' => '/',
+            'SERVER_NAME' => 'roug.in',
+            'SERVER_PORT' => '8000',
+        );
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $_FILES['file']['error'] = array(0);
-        $_FILES['file']['name'] = array(basename($file));
-        $_FILES['file']['size'] = array(filesize($file));
-        $_FILES['file']['tmp_name'] = array($file);
-        $_FILES['file']['type'] = array(mime_content_type($file));
+        $size = filesize($file);
 
-        $request = new ServerRequest($_SERVER, array(), array(), $_FILES);
+        $size = $size === false ? 0 : $size;
+
+        $type = mime_content_type($file);
+
+        $type = $type === false ? '' : $type;
+
+        $files = array(
+            'file' => array(
+                'error' => array(0),
+                'name' => array(basename($file)),
+                'size' => array($size),
+                'tmp_name' => array($file),
+                'type' => array($type),
+            ),
+        );
+
+        $request = new Psr\ServerRequest($server, array(), array(), $files);
 
         $this->server = $request->getServerParams();
 
         $request = new Request($request);
 
-        $this->factory = new RequestFactory($request);
+        $this->self = new Factory\Request;
+
+        $this->self->setRequest($request);
     }
 
     /**
-     * Tests RequestInterface::attributes.
-     *
      * @return void
      */
-    public function testAttributesMethod()
+    public function test_passed_if_attributes_are_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce');
+        $expect = array('name' => 'Rougin Royce');
 
-        $factory = $this->factory->attributes($expected);
+        $factory = $this->self->withAttributes($expect);
 
-        $result = $factory->make()->attributes();
+        $actual = $factory->make()->getAttributes();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::cookies.
-     *
      * @return void
      */
-    public function testCookiesMethod()
+    public function test_passed_if_cookies_are_retrieved()
     {
-        $expected = array('name' => 'Rougin', 'address' => 'Tomorrowland');
+        $expect = array('name' => 'Rougin', 'address' => 'Tomorrowland');
 
-        $factory = $this->factory->cookies($expected);
+        $factory = $this->self->withCookieParams($expect);
 
-        $result = $factory->make()->cookies();
+        $actual = $factory->make()->getCookieParams();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::data.
-     *
      * @return void
      */
-    public function testDataMethod()
+    public function test_passed_if_data_is_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce', 'age' => 20);
+        $expect = array('name' => 'Rougin Royce', 'age' => 20);
 
-        $factory = $this->factory->data($expected);
+        $factory = $this->self->withParsedBody($expect);
 
-        $result = $factory->make()->data();
+        $actual = $factory->make()->getParsedBody();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::files.
-     *
      * @return void
      */
-    public function testFilesMethod()
+    public function test_passed_if_files_are_retrieved()
     {
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $file = new File($file, basename($file));
+        $file = new Zapheus\File($file, basename($file));
 
-        $expected = array($file);
+        $expect = array('file' => array($file));
 
-        $factory = $this->factory->files($expected);
+        $factory = $this->self->withUploadedFiles($expect);
 
-        $result = $factory->make()->files();
+        $actual = $factory->make()->getUploadedFiles();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::method.
-     *
      * @return void
      */
-    public function testMethodMethod()
+    public function test_passed_if_http_method_is_retrieved()
     {
-        $expected = 'POST';
+        $expect = 'POST';
 
-        $factory = $this->factory->method($expected);
+        $factory = $this->self->withMethod($expect);
 
-        $result = $factory->make()->method();
+        $actual = $factory->make()->getMethod();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::queries.
-     *
      * @return void
      */
-    public function testQueriesMethod()
+    public function test_passed_if_query_params_are_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce', 'age' => 20);
+        $expect = array('name' => 'Rougin Royce', 'age' => 20);
 
-        $factory = $this->factory->queries($expected);
+        $factory = $this->self->withQueryParams($expect);
 
-        $result = $factory->make()->queries();
+        $actual = $factory->make()->getQueryParams();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::server.
-     *
      * @return void
      */
-    public function testServerMethod()
+    public function test_passed_if_server_params_are_retrieved()
     {
-        $result = $this->factory->make()->server();
+        $actual = $this->self->make()->getServerParams();
 
-        $expected = (array) $this->server;
+        $expect = $this->server;
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::target.
-     *
      * @return void
      */
-    public function testTargetMethod()
+    public function test_passed_if_request_target_is_retrieved()
     {
-        $expected = 'origin-form';
+        $expect = 'origin-form';
 
-        $factory = $this->factory->target($expected);
+        $factory = $this->self->withRequestTarget($expect);
 
-        $result = $factory->make()->target();
+        $actual = $factory->make()->getRequestTarget();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::uri.
-     *
      * @return void
      */
-    public function testUriMethod()
+    public function test_passed_if_uri_instance_is_retrieved()
     {
-        $expected = new Uri('https://roug.in');
+        $expect = new Zapheus\Uri('https://roug.in');
 
-        $factory = $this->factory->uri($expected);
+        $factory = $this->self->withUri($expect);
 
-        $result = $factory->make()->uri();
+        $actual = $factory->make()->getUri();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 }

@@ -3,12 +3,11 @@
 namespace Zapheus\Bridge\Psr;
 
 /**
- * Stream Test
+ * @package Zapheus
  *
- * @package Slytherin
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class StreamTest extends \PHPUnit_Framework_TestCase
+class StreamTest extends Testcase
 {
     /**
      * @var resource
@@ -23,230 +22,200 @@ class StreamTest extends \PHPUnit_Framework_TestCase
     /**
      * @var \Psr\Http\Message\StreamInterface
      */
-    protected $stream;
+    protected $self;
 
     /**
-     * Sets up the stream instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
-        $root = (string) __DIR__ . DIRECTORY_SEPARATOR . 'Fixture';
+        $root = __DIR__ . DIRECTORY_SEPARATOR . 'Fixture';
 
         $this->filepath = $root . '/Views/NewFile.php';
 
-        $this->file = fopen($root . '/Views/LoremIpsum.php', 'r');
+        $this->file = $this->stream($root . '/Views/LoremIpsum.php', 'r');
 
-        $this->stream = new Stream($this->file);
+        $this->self = new Stream($this->file);
     }
 
     /**
-     * Tests StreamInterface::close.
-     *
      * @return void
      */
-    public function testCloseMethod()
+    public function test_failed_if_contents_are_read_after_close()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $this->stream->close();
+        $this->self->close();
 
-        $this->stream->getContents();
+        $this->self->getContents();
     }
 
     /**
-     * Tests StreamInterface::detach.
-     *
      * @return void
      */
-    public function testDetachMethod()
+    public function test_passed_if_stream_is_detached()
     {
-        $expected = 'stream';
+        $expect = 'stream';
 
-        $resource = $this->stream->detach();
+        $resource = $this->self->detach();
 
-        $result = get_resource_type($resource);
+        $actual = $resource === null ? '' : get_resource_type($resource);
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::eof.
-     *
      * @return void
      */
-    public function testEofMethod()
+    public function test_passed_if_stream_is_not_at_eof()
     {
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
         $this->assertFalse($stream->eof());
     }
 
     /**
-     * Tests StreamInterface::getContents.
-     *
      * @return void
      */
-    public function testGetContentsMethod()
+    public function test_passed_if_contents_are_retrieved()
     {
-        $expected = 'Lorem ipsum dolor sit amet';
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $resource = $this->stream->__toString();
+        $actual = $this->self->__toString();
 
-        $this->assertEquals($expected, $resource);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::getContents with an exception.
-     *
      * @return void
      */
-    public function testGetContentsMethodWithException()
+    public function test_failed_if_contents_are_read_with_writable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
-        $stream->getContents()->__toString();
+        $stream->getContents();
     }
 
     /**
-     * Tests StreamInterface::getMetadata.
-     *
      * @return void
      */
-    public function testGetMetadataMethod()
+    public function test_passed_if_metadata_is_retrieved()
     {
-        $file = fopen($this->filepath, 'r');
+        $file = $this->stream($this->filepath, 'r');
 
-        $expected = stream_get_meta_data($file);
+        $expect = stream_get_meta_data($file);
 
         $stream = new Stream($file);
 
-        $result = $stream->getMetadata();
+        $actual = $stream->getMetadata();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::getSize.
-     *
      * @return void
      */
-    public function testGetSizeMethod()
+    public function test_passed_if_size_is_retrieved()
     {
-        $expected = (integer) 26;
+        $expect = 26;
 
-        $result = $this->stream->getSize();
+        $actual = $this->self->getSize();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::read.
-     *
      * @return void
      */
-    public function testReadMethod()
+    public function test_passed_if_stream_is_read()
     {
-        $expected = (string) 'Lore';
+        $expect = 'Lore';
 
-        $result = (string) $this->stream->read(4);
+        $actual = $this->self->read(4);
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::read with an exception.
-     *
      * @return void
      */
-    public function testReadMethodWithException()
+    public function test_failed_if_stream_is_read_with_writable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
         $stream->read(55);
     }
 
     /**
-     * Tests StreamInterface::seek.
-     *
      * @return void
      */
-    public function testSeekMethod()
+    public function test_passed_if_stream_is_seeked()
     {
-        $expected = (integer) 2;
+        $expect = 2;
 
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
-        $stream->seek($expected);
+        $stream->seek($expect);
 
-        $result = $stream->tell();
+        $actual = $stream->tell();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::seek with an exception.
-     *
      * @return void
      */
-    public function testSeekMethodWithException()
+    public function test_failed_if_stream_is_seeked_after_detach()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
         $stream->detach() && $stream->seek(2);
     }
 
     /**
-     * Tests StreamInterface::tell with an exception.
-     *
      * @return void
      */
-    public function testTellMethodWithException()
+    public function test_failed_if_stream_position_is_read_after_detach()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $stream = new Stream(fopen($this->filepath, 'w'));
+        $stream = new Stream($this->stream($this->filepath, 'w'));
 
         $stream->detach() && $stream->tell();
     }
 
     /**
-     * Tests StreamInterface::write.
-     *
      * @return void
      */
-    public function testWriteMethod()
+    public function test_passed_if_stream_is_written()
     {
-        $expected = 'Lorem ipsum dolor sit amet elit.';
+        $expect = 'Lorem ipsum dolor sit amet elit.';
 
-        $stream = new Stream(fopen($this->filepath, 'w+'));
+        $stream = new Stream($this->stream($this->filepath, 'w+'));
 
-        $stream->write($expected);
+        $stream->write($expect);
 
-        $stream = new Stream(fopen($this->filepath, 'r'));
+        $stream = new Stream($this->stream($this->filepath, 'r'));
 
-        $result = $stream->getContents();
+        $actual = $stream->getContents();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::write with an exception.
-     *
      * @return void
      */
-    public function testWriteMethodWithException()
+    public function test_failed_if_stream_is_written_with_readable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
-        $stream = new Stream(fopen($this->filepath, 'r'));
+        $stream = new Stream($this->stream($this->filepath, 'r'));
 
         $stream->write('Hello') && $stream->getContents();
     }

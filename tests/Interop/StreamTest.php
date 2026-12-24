@@ -2,105 +2,90 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Http\Message\Stream as ZapheusStream;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Stream Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class StreamTest extends \PHPUnit_Framework_TestCase
+class StreamTest extends Psr\Testcase
 {
     /**
      * @var \Psr\Http\Message\StreamInterface
      */
-    protected $stream;
+    protected $self;
 
     /**
-     * @var \Zapheus\Http\Message\StreamInterface
-     */
-    protected $zapheus;
-
-    /**
-     * Sets up the stream instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $file = __DIR__ . '/../Fixture/Views/LoremIpsum.php';
 
-        $resource = fopen($file, 'r');
+        $resource = $this->stream($file, 'r');
 
-        $this->zapheus = new ZapheusStream($resource);
+        $zapheus = new Zapheus\Stream($resource);
 
-        $this->stream = new Stream($this->zapheus);
+        $this->self = new Stream($zapheus);
     }
 
     /**
-     * Tests StreamInterface::__toString.
-     *
      * @return void
      */
-    public function testToStringMagicMethod()
+    public function test_passed_if_stream_to_string_works()
     {
-        $expected = 'Lorem ipsum dolor sit amet';
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $result = (string) $this->stream;
+        $actual = $this->self->__toString();
 
-        $this->stream->close();
+        $this->self->close();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::read.
-     *
      * @return void
      */
-    public function testReadMethod()
+    public function test_passed_if_stream_is_read()
     {
-        $expected = 'Lorem ipsum dolor sit amet';
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $result = $this->stream->read(26);
+        $actual = $this->self->read(26);
 
-        $this->stream->close();
+        $this->self->close();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::rewind.
-     *
      * @return void
      */
-    public function testRewindMethod()
+    public function test_passed_if_stream_is_rewound()
     {
-        // TODO: Must be connected to ZapheusStream::rewind
-        $expected = 'Lorem ipsum dolor sit amet';
+        // TODO: Must be connected to Zapheus\Stream::rewind
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $this->stream->rewind();
+        $this->self->rewind();
 
-        $result = $this->stream->getContents();
+        $actual = $this->self->getContents();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::seek and StreamInterface::detach.
-     *
      * @return void
      */
-    public function testSeekMethodAndDetachMethod()
+    public function test_failed_if_stream_is_seeked_after_detach()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $resource = fopen($file, 'w');
+        $resource = $this->stream($file, 'w');
 
-        $stream = new Stream(new ZapheusStream($resource));
+        $stream = new Stream(new Zapheus\Stream($resource));
 
         $stream->detach();
 
@@ -108,19 +93,17 @@ class StreamTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Tests StreamInterface::tell and StreamInterface::detach.
-     *
      * @return void
      */
-    public function testTellMethodAndDetachMethod()
+    public function test_failed_if_stream_position_is_read_after_detach()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $resource = fopen($file, 'w');
+        $resource = $this->stream($file, 'w');
 
-        $stream = new Stream(new ZapheusStream($resource));
+        $stream = new Stream(new Zapheus\Stream($resource));
 
         $stream->detach();
 

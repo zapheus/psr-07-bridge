@@ -2,358 +2,312 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Bridge\Psr\UploadedFile;
-use Zapheus\Bridge\Psr\Uri;
-use Zapheus\Http\Message\FileFactory;
-use Zapheus\Http\Message\RequestFactory;
-use Zapheus\Http\Message\Stream as ZapheusStream;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Factory as Factory;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Server Request Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ServerRequestTest extends \PHPUnit_Framework_TestCase
+class ServerRequestTest extends Psr\Testcase
 {
     /**
-     * @var array
-     */
-    protected $files = array('file' => array());
-
-    /**
-     * @var \Psr\Http\Message\ServerRequestInterface
-     */
-    protected $request;
-
-    /**
-     * @var array
+     * @var array<string, string>
      */
     protected $server = array();
 
     /**
-     * Sets up the request instance.
-     *
+     * @var \Psr\Http\Message\ServerRequestInterface
+     */
+    protected $self;
+
+    /**
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
-        $_SERVER['REQUEST_METHOD'] = 'GET';
-        $_SERVER['REQUEST_URI'] = '/';
-        $_SERVER['SERVER_NAME'] = 'roug.in';
-        $_SERVER['SERVER_PORT'] = 8000;
+        $server = array(
+            'REQUEST_METHOD' => 'GET',
+            'REQUEST_URI' => '/',
+            'SERVER_NAME' => 'roug.in',
+            'SERVER_PORT' => '8000',
+        );
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $_FILES['file']['error'] = array(0);
-        $_FILES['file']['name'] = array(basename($file));
-        $_FILES['file']['size'] = array(filesize($file));
-        $_FILES['file']['tmp_name'] = array($file);
-        $_FILES['file']['type'] = array(mime_content_type($file));
+        $factory = new Factory\File;
 
-        $factory = new FileFactory;
+        $factory->withFile($file);
 
-        $files = $factory->normalize($_FILES);
+        $factory->withClientFilename(basename($file));
 
-        $factory = new RequestFactory;
+        $files = array('file' => array($factory->make()));
 
-        $factory->server($_SERVER);
+        $factory = new Factory\Request;
 
-        $request = $factory->files($files)->make();
+        $factory->withServerParams($server);
 
-        $this->server = $request->server();
+        $request = $factory->withUploadedFiles($files)->make();
 
-        $this->request = new ServerRequest($request);
+        $this->server = $request->getServerParams();
+
+        $this->self = new ServerRequest($request);
     }
 
     /**
-     * Tests ServerRequestInterface::getAttribute.
-     *
      * @return void
      */
-    public function testGetAttributeMethod()
+    public function test_passed_if_attribute_is_retrieved()
     {
-        $expected = 'Rougin Royce';
+        $expect = 'Rougin Royce';
 
-        $request = $this->request->withAttribute('name', $expected);
+        $request = $this->self->withAttribute('name', $expect);
 
-        $result = $request->getAttribute('name');
+        $actual = $request->getAttribute('name');
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getAttributes.
-     *
      * @return void
      */
-    public function testGetAttributesMethod()
+    public function test_passed_if_attributes_are_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce');
+        $expect = array('name' => 'Rougin Royce');
 
-        $request = $this->request->withAttribute('name', 'Rougin Royce');
+        $request = $this->self->withAttribute('name', 'Rougin Royce');
 
-        $result = $request->getAttributes();
+        $actual = $request->getAttributes();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getCookieParams.
-     *
      * @return void
      */
-    public function testGetCookieParamsMethod()
+    public function test_passed_if_cookie_params_are_retrieved()
     {
-        $expected = array('name' => 'Rougin', 'address' => 'Tomorrowland');
+        $expect = array('name' => 'Rougin', 'address' => 'Tomorrowland');
 
-        $request = $this->request->withCookieParams($expected);
+        $request = $this->self->withCookieParams($expect);
 
-        $result = $request->getCookieParams();
+        $actual = $request->getCookieParams();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getParsedBody.
-     *
      * @return void
      */
-    public function testGetParsedBodyMethod()
+    public function test_passed_if_parsed_body_is_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce', 'age' => 20);
+        $expect = array('name' => 'Rougin Royce', 'age' => 20);
 
-        $request = $this->request->withParsedBody($expected);
+        $request = $this->self->withParsedBody($expect);
 
-        $result = $request->getParsedBody();
+        $actual = $request->getParsedBody();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getQueryParams.
-     *
      * @return void
      */
-    public function testGetQueryParamsMethod()
+    public function test_passed_if_query_params_are_retrieved()
     {
-        $expected = array('name' => 'Rougin Royce', 'age' => 20);
+        $expect = array('name' => 'Rougin Royce', 'age' => 20);
 
-        $request = $this->request->withQueryParams($expected);
+        $request = $this->self->withQueryParams($expect);
 
-        $result = $request->getQueryParams();
+        $actual = $request->getQueryParams();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getServerParams.
-     *
      * @return void
      */
-    public function testGetServerParamsMethod()
+    public function test_passed_if_server_params_are_retrieved()
     {
-        $expected = $this->server;
+        $expect = $this->server;
 
-        $result = $this->request->getServerParams();
+        $actual = $this->self->getServerParams();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getUploadedFiles.
-     *
      * @return void
      */
-    public function testGetUploadedFilesMethod()
+    public function test_passed_if_uploaded_files_are_retrieved()
     {
-        $file = new UploadedFile('/test.txt', 0, 0, 'test.txt', 'text/plain');
+        $file = new Psr\UploadedFile('/test.txt', 0, 0, 'test.txt', 'text/plain');
 
-        $expected = array($file);
+        $expect = array($file);
 
-        $request = $this->request->withUploadedFiles(array($file));
+        $request = $this->self->withUploadedFiles(array($file));
 
-        $result = $request->getUploadedFiles();
+        $actual = $request->getUploadedFiles();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::withoutAttribute.
-     *
      * @return void
      */
-    public function testWithoutAttributeMethod()
+    public function test_passed_if_attribute_is_removed()
     {
-        $request = $this->request->withoutAttribute('REQUEST_METHOD');
+        $request = $this->self->withoutAttribute('REQUEST_METHOD');
 
         $this->assertNull($request->getAttribute('REQUEST_METHOD'));
     }
 
     /**
-     * Tests RequestInterface::getRequestTarget.
-     *
      * @return void
      */
-    public function testGetRequestTargetMethod()
+    public function test_passed_if_request_target_is_retrieved()
     {
-        $expected = 'origin-form';
+        $expect = 'origin-form';
 
-        $request = $this->request->withRequestTarget($expected);
+        $request = $this->self->withRequestTarget($expect);
 
-        $result = $request->getRequestTarget();
+        $actual = $request->getRequestTarget();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests RequestInterface::getMethod.
-     *
      * @return void
      */
-    public function testGetMethodMethod()
+    public function test_passed_if_http_method_is_retrieved()
     {
-        $expected = 'POST';
+        $expect = 'POST';
 
-        $request = $this->request->withMethod($expected);
+        $request = $this->self->withMethod($expect);
 
-        $result = $request->getMethod();
+        $actual = $request->getMethod();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getUri.
-     *
      * @return void
      */
-    public function testGetUriMethod()
+    public function test_passed_if_uri_instance_is_retrieved()
     {
-        $expected = new Uri('https://roug.in');
+        $expect = new Psr\Uri('https://roug.in');
 
-        $request = $this->request->withUri($expected);
+        $request = $this->self->withUri($expect);
 
-        $result = $request->getUri();
+        $actual = $request->getUri();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getBody with another stream instance.
-     *
      * @return void
      */
-    public function testGetBodyMethodWithAnotherStreamInstance()
+    public function test_passed_if_body_is_set()
     {
-        $zapheus = new ZapheusStream(fopen('php://temp', 'r+'));
+        $zapheus = new Zapheus\Stream($this->stream('php://temp', 'r+'));
 
         $stream = new Stream($zapheus);
 
         $stream->write('Hello, world');
 
-        $message = $this->request->withBody($stream);
+        $message = $this->self->withBody($stream);
 
-        $expected = (string) $stream;
+        $expect = $stream->__toString();
 
-        $result = (string) $message->getBody();
+        $actual = $message->getBody()->__toString();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getHeader.
-     *
      * @return void
      */
-    public function testGetHeaderMethod()
+    public function test_passed_if_header_is_retrieved()
     {
-        $request = $this->request->withHeader('name', 'Rougin');
+        $request = $this->self->withHeader('name', 'Rougin');
 
-        $expected = array('Rougin');
+        $expect = array('Rougin');
 
-        $result = $request->getHeader('name');
+        $actual = $request->getHeader('name');
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getHeaderLine.
-     *
      * @return void
      */
-    public function testGetHeaderLineMethod()
+    public function test_passed_if_header_line_is_retrieved()
     {
         $names = array('Rougin', 'Royce');
 
-        $request = $this->request->withHeader('names', $names);
+        $request = $this->self->withHeader('names', $names);
 
-        $expected = 'Rougin,Royce';
+        $expect = 'Rougin,Royce';
 
-        $result = $request->getHeaderLine('names');
+        $actual = $request->getHeaderLine('names');
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getHeaders.
-     *
      * @return void
      */
-    public function testGetHeadersMethod()
+    public function test_passed_if_headers_are_retrieved()
     {
         $names = array('Rougin', 'Royce');
 
-        $request = $this->request->withHeader('names', $names);
+        $request = $this->self->withHeader('names', $names);
 
-        $expected = array('names' => $names);
+        $expect = array('names' => $names);
 
-        $result = $request->getHeaders();
+        $actual = $request->getHeaders();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::withAddedHeader.
-     *
      * @return void
      */
-    public function testWithAddedHeaderMethod()
+    public function test_passed_if_header_is_added()
     {
-        $request = $this->request->withHeader('name', 'Rougin');
+        $request = $this->self->withHeader('name', 'Rougin');
 
         $request = $request->withAddedHeader('name', 'Royce');
 
-        $expected = array('Rougin', 'Royce');
+        $expect = array('Rougin', 'Royce');
 
-        $result = $request->getHeader('name');
+        $actual = $request->getHeader('name');
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::getProtocolVersion.
-     *
      * @return void
      */
-    public function testGetProtocolVersionMethod()
+    public function test_passed_if_protocol_version_is_retrieved()
     {
-        $expected = '2.0';
+        $expect = '2.0';
 
-        $request = $this->request->withProtocolVersion($expected);
+        $request = $this->self->withProtocolVersion($expect);
 
-        $result = $request->getProtocolVersion();
+        $actual = $request->getProtocolVersion();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ServerRequestInterface::withoutHeader.
-     *
      * @return void
      */
-    public function testWithoutHeaderMethod()
+    public function test_passed_if_header_is_removed()
     {
-        $request = $this->request->withHeader('name', 'Rougin');
+        $request = $this->self->withHeader('name', 'Rougin');
 
         $request = $request->withAddedHeader('framework', 'Zapheus');
 

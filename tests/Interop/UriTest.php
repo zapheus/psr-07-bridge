@@ -2,273 +2,239 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Http\Message\Uri as ZapheusUri;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Uri Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class UriTest extends \PHPUnit_Framework_TestCase
+class UriTest extends Psr\Testcase
 {
     /**
-     * @var \Zapheus\Http\Message\UriInterface
+     * @var \Zapheus\Contract\Http\Message\Uri
      */
     protected $zapheus;
 
     /**
-     * @var \Zapheus\Http\Message\UriInterface
+     * @var \Psr\Http\Message\UriInterface
      */
-    protected $uri;
+    protected $self;
 
     /**
-     * Sets up the URI instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $url = 'https://me@roug.in:400/about#test';
 
-        $zapheus = new ZapheusUri($url);
+        $zapheus = new Zapheus\Uri($url);
 
-        $this->uri = new Uri($this->zapheus = $zapheus);
+        $this->self = new Uri($this->zapheus = $zapheus);
     }
 
     /**
-     * Tests UriInterface::__toString.
-     *
      * @return void
      */
-    public function testToStringMagicMethod()
+    public function test_passed_if_to_string_returns_uri()
     {
-        $expected = 'https://me@roug.in:400/about#test';
+        $expect = 'https://me@roug.in:400/about#test';
 
-        $this->assertEquals($expected, (string) $this->uri);
+        $this->assertEquals($expect, $this->self->__toString());
     }
 
     /**
-     * Tests UriInterface::getAuthority.
-     *
      * @return void
      */
-    public function testGetAuthorityMethod()
+    public function test_passed_if_authority_is_retrieved()
     {
-        $expected = 'me@roug.in:400';
+        $expect = 'me@roug.in:400';
 
-        $result = $this->uri->getAuthority();
+        $actual = $this->self->getAuthority();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getFragment.
-     *
      * @return void
      */
-    public function testGetFragmentMethod()
+    public function test_passed_if_fragment_is_retrieved()
     {
-        $expected = $this->zapheus->fragment();
+        $expect = $this->zapheus->getFragment();
 
-        $result = $this->uri->getFragment();
+        $actual = $this->self->getFragment();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withFragment.
-     *
      * @return void
      */
-    public function testWithFragmentMethod()
+    public function test_passed_if_fragment_is_set()
     {
-        $expected = 'test';
+        $expect = 'test';
 
-        $uri = $this->uri->withFragment($expected);
+        $uri = $this->self->withFragment($expect);
 
-        $result = $uri->getFragment();
+        $actual = $uri->getFragment();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getHost.
-     *
      * @return void
      */
-    public function testGetHostMethod()
+    public function test_passed_if_host_is_retrieved()
     {
-        $expected = $this->zapheus->host();
+        $expect = $this->zapheus->getHost();
 
-        $result = $this->uri->getHost();
+        $actual = $this->self->getHost();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withHost.
-     *
      * @return void
      */
-    public function testWithHostMethod()
+    public function test_passed_if_host_is_set()
     {
-        $expected = 'roug.in';
+        $expect = 'roug.in';
 
-        $uri = $this->uri->withHost($expected);
+        $uri = $this->self->withHost($expect);
 
-        $result = $uri->getHost();
+        $actual = $uri->getHost();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getPath.
-     *
      * @return void
      */
-    public function testGetPathMethod()
+    public function test_passed_if_path_is_retrieved()
     {
-        $expected = $this->zapheus->path();
+        $expect = $this->zapheus->getPath();
 
-        $result = $this->uri->getPath();
+        $actual = $this->self->getPath();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withPath.
-     *
      * @return void
      */
-    public function testWithPathMethod()
+    public function test_passed_if_path_is_set()
     {
-        $expected = '/test';
+        $expect = '/test';
 
-        $uri = $this->uri->withPath($expected);
+        $uri = $this->self->withPath($expect);
 
-        $result = $uri->getPath();
+        $actual = $uri->getPath();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getPort.
-     *
      * @return void
      */
-    public function testGetPortMethod()
+    public function test_passed_if_port_is_retrieved()
     {
-        $expected = $this->zapheus->port();
+        $expect = $this->zapheus->getPort();
 
-        $result = $this->uri->getPort();
+        $actual = $this->self->getPort();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withPort.
-     *
      * @return void
      */
-    public function testWithPortMethod()
+    public function test_passed_if_port_is_set()
     {
-        $expected = 500;
+        $expect = 500;
 
-        $uri = $this->uri->withPort($expected);
+        $uri = $this->self->withPort($expect);
 
-        $result = $uri->getPort();
+        $actual = $uri->getPort();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getQuery.
-     *
      * @return void
      */
-    public function testGetQueryMethod()
+    public function test_passed_if_query_string_is_retrieved()
     {
-        $expected = $this->zapheus->query();
+        $expect = $this->zapheus->getQuery();
 
-        $result = $this->uri->getQuery();
+        $actual = $this->self->getQuery();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withQuery.
-     *
      * @return void
      */
-    public function testWithQueryMethod()
+    public function test_passed_if_query_string_is_set()
     {
-        $expected = 'type=user';
+        $expect = 'type=user';
 
-        $uri = $this->uri->withQuery($expected);
+        $uri = $this->self->withQuery($expect);
 
-        $result = $uri->getQuery();
+        $actual = $uri->getQuery();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getScheme.
-     *
      * @return void
      */
-    public function testGetSchemeMethod()
+    public function test_passed_if_scheme_is_retrieved()
     {
-        $expected = $this->zapheus->scheme();
+        $expect = $this->zapheus->getScheme();
 
-        $result = $this->uri->getScheme();
+        $actual = $this->self->getScheme();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withScheme.
-     *
      * @return void
      */
-    public function testWithSchemeMethod()
+    public function test_passed_if_scheme_is_set()
     {
-        $expected = 'http';
+        $expect = 'http';
 
-        $uri = $this->uri->withScheme($expected);
+        $uri = $this->self->withScheme($expect);
 
-        $result = $uri->getScheme();
+        $actual = $uri->getScheme();
 
-        $this->assertEquals('http', $result);
+        $this->assertEquals('http', $actual);
     }
 
     /**
-     * Tests UriInterface::getUserInfo.
-     *
      * @return void
      */
-    public function testGetUserInfoMethod()
+    public function test_passed_if_user_info_is_retrieved()
     {
-        $expected = $this->zapheus->user();
+        $expect = $this->zapheus->getUserInfo();
 
-        $result = $this->uri->getUserInfo();
+        $actual = $this->self->getUserInfo();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::withUserInfo.
-     *
      * @return void
      */
-    public function testWithUserInfoMethod()
+    public function test_passed_if_user_info_with_password_is_set()
     {
-        $expected = 'username:password';
+        $expect = 'username:password';
 
-        $uri = $this->uri->withUserInfo('username', 'password');
+        $uri = $this->self->withUserInfo('username', 'password');
 
-        $result = $uri->getUserInfo();
+        $actual = $uri->getUserInfo();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 }

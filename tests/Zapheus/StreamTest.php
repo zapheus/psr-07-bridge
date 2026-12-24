@@ -2,163 +2,141 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Zapheus\Bridge\Psr\Stream as PsrStream;
+use Zapheus\Bridge\Psr as Psr;
 
 /**
- * Stream Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class StreamTest extends \PHPUnit_Framework_TestCase
+class StreamTest extends Psr\Testcase
 {
     /**
-     * @var \Zapheus\Http\Message\StreamInterface
+     * @var \Zapheus\Contract\Http\Message\Stream
      */
-    protected $stream;
+    protected $self;
 
     /**
-     * @var \Psr\Http\Message\StreamInterface
-     */
-    protected $psr;
-
-    /**
-     * Sets up the stream instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $file = __DIR__ . '/../Fixture/Views/LoremIpsum.php';
 
-        $resource = fopen($file, 'r');
+        $resource = $this->stream($file, 'r');
 
-        $this->psr = new PsrStream($resource);
+        $psr = new Psr\Stream($resource);
 
-        $this->stream = new Stream($this->psr);
+        $this->self = new Stream($psr);
     }
 
     /**
-     * Tests StreamInterface::__toString.
-     *
      * @return void
      */
-    public function testToStringMagicMethod()
+    public function test_passed_if_stream_to_string_works()
     {
-        $expected = 'Lorem ipsum dolor sit amet';
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $result = (string) $this->stream;
+        $actual = $this->self->__toString();
 
-        $this->stream->close();
+        $this->self->close();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::contents with \RuntimeException.
-     *
      * @return void
      */
-    public function testContentsMethodWithRuntimeException()
+    public function test_failed_if_contents_are_read_with_writable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $resource = fopen($file, 'w');
+        $resource = $this->stream($file, 'w');
 
-        $stream = new Stream(new PsrStream($resource));
+        $stream = new Stream(new Psr\Stream($resource));
 
-        $stream->contents();
+        $stream->getContents();
     }
 
     /**
-     * Tests StreamInterface::read.
-     *
      * @return void
      */
-    public function testReadMethod()
+    public function test_passed_if_stream_is_read()
     {
-        $expected = 'Lorem ipsum dolor sit amet';
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $result = $this->stream->read(26);
+        $actual = $this->self->read(26);
 
-        $this->stream->close();
+        $this->self->close();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::read with \RuntimeException.
-     *
      * @return void
      */
-    public function testReadMethodWithRuntimeException()
+    public function test_failed_if_stream_is_read_with_writable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
         $file = __DIR__ . '/../Fixture/Views/HelloWorld.php';
 
-        $resource = fopen($file, 'w');
+        $resource = $this->stream($file, 'w');
 
-        $stream = new Stream(new PsrStream($resource));
+        $stream = new Stream(new Psr\Stream($resource));
 
         $stream->read(4);
     }
 
     /**
-     * Tests StreamInterface::rewind.
-     *
      * @return void
      */
-    public function testRewindMethod()
+    public function test_passed_if_stream_is_rewound()
     {
-        // TODO: Must be connected to PsrStream::rewind
-        $expected = 'Lorem ipsum dolor sit amet';
+        // TODO: Must be connected to Psr\Stream::rewind
+        $expect = 'Lorem ipsum dolor sit amet';
 
-        $this->stream->rewind();
+        $this->self->rewind();
 
-        $result = $this->stream->contents();
+        $actual = $this->self->getContents();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::write.
-     *
      * @return void
      */
-    public function testWriteMethod()
+    public function test_passed_if_stream_is_written()
     {
         $file = __DIR__ . '/../Fixture/Views/PopPop.php';
 
-        $resource = fopen($file, 'r+');
+        $resource = $this->stream($file, 'r+');
 
-        $stream = new Stream(new PsrStream($resource));
+        $stream = new Stream(new Psr\Stream($resource));
 
-        $expected = 'Hello world dolor sit amet';
+        $expect = 'Hello world dolor sit amet';
 
-        $stream->write($expected);
+        $stream->write($expect);
 
-        $result = (string) $stream;
+        $actual = $stream->__toString();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests StreamInterface::write with \RuntimeException.
-     *
      * @return void
      */
-    public function testWriteMethodWithRuntimeException()
+    public function test_failed_if_stream_is_written_with_readable_stream()
     {
-        $this->setExpectedException('RuntimeException');
+        $this->doExpectException('RuntimeException');
 
         $file = __DIR__ . '/../Fixture/Views/LoremIpsum.php';
 
-        $resource = fopen($file, 'r');
+        $resource = $this->stream($file, 'r');
 
-        $stream = new Stream(new PsrStream($resource));
+        $stream = new Stream(new Psr\Stream($resource));
 
         $stream->write('Hello world');
     }

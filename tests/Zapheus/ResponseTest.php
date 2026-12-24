@@ -2,63 +2,58 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Zapheus\Bridge\Psr\Response as PsrResponse;
-use Zapheus\Http\Message\ResponseFactory;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Factory as Factory;
 
 /**
- * Response Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ResponseTest extends \PHPUnit_Framework_TestCase
+class ResponseTest extends Psr\Testcase
 {
     /**
-     * @var \Zapheus\Http\Message\ResponseFactory
+     * @var \Zapheus\Http\Factory\Response
      */
-    protected $factory;
+    protected $self;
 
     /**
-     * Sets up the response instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
-        $response = new Response($psr = new PsrResponse);
+        $response = new Response(new Psr\Response);
 
-        $this->factory = new ResponseFactory($response);
+        $this->self = new Factory\Response;
+
+        $this->self->setResponse($response);
     }
 
     /**
-     * Tests ResponseInterface::code.
-     *
      * @return void
      */
-    public function testCodeMethod()
+    public function test_passed_if_status_code_is_set()
     {
-        $expected = 404;
+        $expect = 404;
 
-        $factory = $this->factory->code($expected);
+        $factory = $this->self->withStatus($expect);
 
-        $result = $factory->make()->code();
+        $actual = $factory->make()->getStatusCode();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ResponseInterface::reason.
-     *
      * @return void
      */
-    public function testReasonMethod()
+    public function test_passed_if_reason_phrase_is_retrieved()
     {
-        $expected = 'Proxy Authentication Required';
+        $expect = 'Proxy Authentication Required';
 
-        $factory = $this->factory->code(407);
+        $factory = $this->self->withStatus(407);
 
-        $result = $factory->make()->reason();
+        $actual = $factory->make()->getReasonPhrase();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 }

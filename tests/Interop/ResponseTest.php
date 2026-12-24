@@ -2,72 +2,56 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Http\Message\Response as ZapheusResponse;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Response Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ResponseTest extends \PHPUnit_Framework_TestCase
+class ResponseTest extends Psr\Testcase
 {
     /**
-     * @var array
+     * @var \Psr\Http\Message\ResponseInterface
      */
-    protected $files = array('file' => array());
+    protected $self;
 
     /**
-     * @var \Zapheus\Http\Message\ResponseInterface
-     */
-    protected $response;
-
-    /**
-     * @var array
-     */
-    protected $server = array();
-
-    /**
-     * Sets up the response instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
-        $response = new ZapheusResponse;
+        $response = new Zapheus\Response;
 
-        $this->response = new Response($response);
+        $this->self = new Response($response);
     }
 
     /**
-     * Tests ResponseInterface::getStatusCode.
-     *
      * @return void
      */
-    public function testGetStatusCodeMethod()
+    public function test_passed_if_status_code_is_set()
     {
-        $expected = 404;
+        $expect = 404;
 
-        $response = $this->response->withStatus($expected);
+        $response = $this->self->withStatus($expect);
 
-        $result = $response->getStatusCode();
+        $actual = $response->getStatusCode();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests ResponseInterface::getReasonPhrase.
-     *
      * @return void
      */
-    public function testGetReasonPhraseMethod()
+    public function test_passed_if_reason_phrase_is_retrieved()
     {
-        $expected = 'Proxy Authentication Required';
+        $expect = 'Proxy Authentication Required';
 
-        $response = $this->response->withStatus(407);
+        $response = $this->self->withStatus(407);
 
-        $result = $response->getReasonPhrase();
+        $actual = $response->getReasonPhrase();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 }

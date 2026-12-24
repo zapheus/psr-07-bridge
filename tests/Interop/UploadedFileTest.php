@@ -2,15 +2,15 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Http\Message\File;
+use Zapheus\Bridge\Psr as Psr;
+use Zapheus\Http\Message as Zapheus;
 
 /**
- * Uploaded File Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class UploadedFileTest extends \PHPUnit_Framework_TestCase
+class UploadedFileTest extends Psr\Testcase
 {
     /**
      * @var string
@@ -20,100 +20,86 @@ class UploadedFileTest extends \PHPUnit_Framework_TestCase
     /**
      * @var \Psr\Http\Message\UploadedFileInterface
      */
-    protected $uploaded;
+    protected $self;
 
     /**
-     * Sets up the uploaded file instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $file = $this->file = __DIR__ . '/../Fixture/Views/PopPop.php';
 
-        $this->uploaded = $this->instance($file);
+        $this->self = $this->instance($file);
     }
 
     /**
-     * Tests UploadedFileInterface::getClientFilename.
-     *
      * @return void
      */
-    public function testGetClientFilenameMethod()
+    public function test_passed_if_client_filename_is_retrieved()
     {
-        $expected = basename($this->file);
+        $expect = basename($this->file);
 
-        $result = $this->uploaded->getClientFilename();
+        $actual = $this->self->getClientFilename();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UploadedFileInterface::getClientMediaType.
-     *
      * @return void
      */
-    public function testGetClientMediaTypeMethod()
+    public function test_passed_if_client_media_type_is_retrieved()
     {
-        $expected = mime_content_type($this->file);
+        $expect = mime_content_type($this->file);
 
-        $result = $this->uploaded->getClientMediaType();
+        $actual = $this->self->getClientMediaType();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UploadedFileInterface::getError.
-     *
      * @return void
      */
-    public function testGetErrorMethod()
+    public function test_passed_if_upload_error_is_retrieved()
     {
-        $expected = UPLOAD_ERR_OK;
+        $expect = UPLOAD_ERR_OK;
 
-        $result = $this->uploaded->getError();
+        $actual = $this->self->getError();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UploadedFileInterface::getSize.
-     *
      * @return void
      */
-    public function testGetSizeMethod()
+    public function test_passed_if_size_is_retrieved()
     {
-        $expected = (integer) filesize($this->file);
+        $expect = filesize($this->file);
 
-        $result = $this->uploaded->getSize();
+        $actual = $this->self->getSize();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UploadedFileInterface::getStream.
-     *
      * @return void
      */
-    public function testGetStreamMethod()
+    public function test_passed_if_stream_is_retrieved()
     {
-        $expected = 'Psr\Http\Message\StreamInterface';
+        $expect = 'Psr\Http\Message\StreamInterface';
 
-        $result = $this->uploaded->getStream();
+        $actual = $this->self->getStream();
 
-        $this->assertInstanceof($expected, $result);
+        $this->assertInstanceOf($expect, $actual);
     }
 
     /**
-     * Tests UploadedFileInterface::moveTo.
-     *
      * @return void
      */
-    public function testMoveToMethod()
+    public function test_passed_if_file_is_moved()
     {
         $target = str_replace('PopPop', 'NewFile', $this->file);
 
-        $this->uploaded->moveTo($target);
+        $this->self->moveTo($target);
 
         $this->assertFileExists($target);
 
@@ -123,10 +109,9 @@ class UploadedFileTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Creates a new \UploadedFileInterface instance.
+     * @param string $file
      *
-     * @param  string $file
-     * @return \UploadedFileInterface
+     * @return \Psr\Http\Message\UploadedFileInterface
      */
     protected function instance($file)
     {
@@ -138,7 +123,7 @@ class UploadedFileTest extends \PHPUnit_Framework_TestCase
 
         $type = mime_content_type($file);
 
-        $zapheus = new File($file, $name, UPLOAD_ERR_OK);
+        $zapheus = new Zapheus\File($file, $name, UPLOAD_ERR_OK);
 
         return new UploadedFile($zapheus);
     }

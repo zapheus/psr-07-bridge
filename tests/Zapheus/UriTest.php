@@ -2,15 +2,14 @@
 
 namespace Zapheus\Bridge\Psr\Zapheus;
 
-use Zapheus\Bridge\Psr\Uri as PsrUri;
+use Zapheus\Bridge\Psr as Psr;
 
 /**
- * Uri Test
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class UriTest extends \PHPUnit_Framework_TestCase
+class UriTest extends Psr\Testcase
 {
     /**
      * @var \Psr\Http\Message\UriInterface
@@ -18,145 +17,125 @@ class UriTest extends \PHPUnit_Framework_TestCase
     protected $psr;
 
     /**
-     * @var \Zapheus\Http\Message\UriInterface
+     * @var \Zapheus\Contract\Http\Message\Uri
      */
-    protected $uri;
+    protected $self;
 
     /**
-     * Sets up the URI instance.
-     *
      * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $url = 'https://me@roug.in:400/about#test';
 
-        $psr = new PsrUri($url);
+        $psr = new Psr\Uri($url);
 
-        $this->uri = new Uri($this->psr = $psr);
+        $this->self = new Uri($this->psr = $psr);
     }
 
     /**
-     * Tests UriInterface::__toString.
-     *
      * @return void
      */
-    public function testToStringMagicMethod()
+    public function test_passed_if_to_string_returns_uri()
     {
-        $expected = 'https://me@roug.in:400/about#test';
+        $expect = 'https://me@roug.in:400/about#test';
 
-        $this->assertEquals($expected, (string) $this->uri);
+        $this->assertEquals($expect, $this->self->__toString());
     }
 
     /**
-     * Tests UriInterface::getAuthority.
-     *
      * @return void
      */
-    public function testGetAuthorityMethod()
+    public function test_passed_if_authority_is_retrieved()
     {
-        $expected = 'me@roug.in:400';
+        $expect = 'me@roug.in:400';
 
-        $result = $this->uri->authority();
+        $actual = $this->self->getAuthority();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getFragment.
-     *
      * @return void
      */
-    public function testGetFragmentMethod()
+    public function test_passed_if_fragment_is_retrieved()
     {
-        $expected = $this->psr->getFragment();
+        $expect = $this->psr->getFragment();
 
-        $result = $this->uri->fragment();
+        $actual = $this->self->getFragment();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getHost.
-     *
      * @return void
      */
-    public function testGetHostMethod()
+    public function test_passed_if_host_is_retrieved()
     {
-        $expected = $this->psr->getHost();
+        $expect = $this->psr->getHost();
 
-        $result = $this->uri->host();
+        $actual = $this->self->getHost();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getPath.
-     *
      * @return void
      */
-    public function testGetPathMethod()
+    public function test_passed_if_path_is_retrieved()
     {
-        $expected = $this->psr->getPath();
+        $expect = $this->psr->getPath();
 
-        $result = $this->uri->path();
+        $actual = $this->self->getPath();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getPort.
-     *
      * @return void
      */
-    public function testGetPortMethod()
+    public function test_passed_if_port_is_retrieved()
     {
-        $expected = $this->psr->getPort();
+        $expect = $this->psr->getPort();
 
-        $result = $this->uri->port();
+        $actual = $this->self->getPort();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getQuery.
-     *
      * @return void
      */
-    public function testGetQueryMethod()
+    public function test_passed_if_query_string_is_retrieved()
     {
-        $expected = $this->psr->getQuery();
+        $expect = $this->psr->getQuery();
 
-        $result = $this->uri->query();
+        $actual = $this->self->getQuery();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getScheme.
-     *
      * @return void
      */
-    public function testGetSchemeMethod()
+    public function test_passed_if_scheme_is_retrieved()
     {
-        $expected = $this->psr->getScheme();
+        $expect = $this->psr->getScheme();
 
-        $result = $this->uri->scheme();
+        $actual = $this->self->getScheme();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
-     * Tests UriInterface::getUserInfo.
-     *
      * @return void
      */
-    public function testGetUserInfoMethod()
+    public function test_passed_if_user_info_is_retrieved()
     {
-        $expected = $this->psr->getUserInfo();
+        $expect = $this->psr->getUserInfo();
 
-        $result = $this->uri->user();
+        $actual = $this->self->getUserInfo();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 }
