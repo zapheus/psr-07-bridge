@@ -2,51 +2,48 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Bridge\Psr\UploadedFile as BaseUploadedFile;
-use Psr\Http\Message\UploadedFileInterface;
-use Zapheus\Http\Message\FileInterface;
+use Zapheus\Bridge\Psr\UploadedFile as Psr;
+use Zapheus\Contract\Http\Message\File as Contract;
 
 /**
- * Zapheus to PSR-07 Uploaded File Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class UploadedFile extends BaseUploadedFile
+class UploadedFile extends Psr
 {
     /**
-     * @var \Zapheus\Http\Message\FileInterface
+     * @var \Zapheus\Contract\Http\Message\File
      */
-    protected $file;
+    protected $zapheus;
 
     /**
      * Initializes the uploaded file instance.
      *
-     * @param \Zapheus\Http\Message\FileInterface $file
+     * @param \Zapheus\Contract\Http\Message\File $file
      */
-    public function __construct(FileInterface $file)
+    public function __construct(Contract $file)
     {
-        $this->file = $file;
+        $this->zapheus = $file;
 
-        $this->error = $file->error();
+        $this->error = $file->getError();
 
-        $this->name = $file->name();
+        $this->name = $file->getClientFilename();
 
-        $this->size = $file->size();
+        $this->size = $file->getSize();
 
-        $this->media = $file->type();
+        $this->media = $file->getClientMediaType();
     }
 
     /**
      * Retrieve a stream representing the uploaded file.
      *
      * @return \Psr\Http\Message\StreamInterface
-     *
      * @throws \RuntimeException
      */
     public function getStream()
     {
-        return new Stream($this->file->stream());
+        return new Stream($this->zapheus->getStream());
     }
 
     /**
@@ -54,11 +51,12 @@ class UploadedFile extends BaseUploadedFile
      *
      * @param string $target
      *
+     * @return void
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
     public function moveTo($target)
     {
-        $this->file->move($target);
+        $this->zapheus->moveTo($target);
     }
 }

@@ -2,31 +2,30 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Bridge\Psr\Response as PsrResponse;
-use Zapheus\Http\Message\ResponseInterface;
+use Zapheus\Bridge\Psr\Response as Psr;
+use Zapheus\Contract\Http\Message\Response as Contract;
 
 /**
- * Zapheus to PSR-07 Response Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Response extends PsrResponse
+class Response extends Psr
 {
     /**
      * Initializes the response instance.
      *
-     * @param \Zapheus\Http\Message\ResponseInterface $response
+     * @param \Zapheus\Contract\Http\Message\Response $response
      */
-    public function __construct(ResponseInterface $response)
+    public function __construct(Contract $response)
     {
-        $body = new Stream($response->stream());
+        $body = new Stream($response->getBody());
 
-        $code = (integer) $response->code();
+        $code = $response->getStatusCode();
 
-        $version = $response->version();
+        $version = $response->getProtocolVersion();
 
-        $headers = $response->headers();
+        $headers = $response->getHeaders();
 
         parent::__construct($code, $body, $headers, $version);
     }

@@ -2,41 +2,40 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Bridge\Psr\ServerRequest as PsrServerRequest;
-use Zapheus\Http\Message\RequestInterface;
+use Zapheus\Bridge\Psr\ServerRequest as Psr;
+use Zapheus\Contract\Http\Message\Request as Contract;
 
 /**
- * Zapheus to PSR-07 Server Request Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ServerRequest extends PsrServerRequest
+class ServerRequest extends Psr
 {
     /**
      * Initializes the server request instance.
      *
-     * @param \Zapheus\Http\Message\RequestInterface $request
+     * @param \Zapheus\Contract\Http\Message\Request $request
      */
-    public function __construct(RequestInterface $request)
+    public function __construct(Contract $request)
     {
-        $server = (array) $request->server();
+        $server = $request->getServerParams();
 
-        $cookies = $request->cookies();
+        $cookies = $request->getCookieParams();
 
-        parent::__construct($server, $cookies, $request->queries());
+        parent::__construct($server, $cookies, $request->getQueryParams());
 
-        $this->headers = $request->headers();
+        $this->headers = $request->getHeaders();
 
-        $this->version = $request->version();
+        $this->version = $request->getProtocolVersion();
 
-        $this->data = $request->data();
+        $this->data = $request->getParsedBody();
 
-        $this->attributes = $request->attributes();
+        $this->attributes = $request->getAttributes();
 
-        $this->uri = new Uri($request->uri());
+        $this->uri = new Uri($request->getUri());
 
-        $this->body = new Stream($request->stream());
+        $this->body = new Stream($request->getBody());
 
         $this->uploaded = $this->uploaded($request);
     }
@@ -44,12 +43,13 @@ class ServerRequest extends PsrServerRequest
     /**
      * Returns an array of global variables.
      *
-     * @param  \Zapheus\Http\Message\RequestInterface $request
-     * @return \Psr\Http\Message\UploadedFileInterface[]
+     * @param \Zapheus\Contract\Http\Message\Request $request
+     *
+     * @return array<string, \Zapheus\Bridge\Psr\Interop\UploadedFile[]>
      */
-    protected function uploaded(RequestInterface $request)
+    protected function uploaded(Contract $request)
     {
-        list($items, $uploaded) = array($request->files(), array());
+        list($items, $uploaded) = array($request->getUploadedFiles(), array());
 
         foreach ($items as $key => $files)
         {
@@ -60,7 +60,7 @@ class ServerRequest extends PsrServerRequest
                 array_push($uploaded[$key], new UploadedFile($file));
             }
         }
-   
-        return (array) $uploaded;
+
+        return $uploaded;
     }
 }

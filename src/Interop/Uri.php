@@ -2,39 +2,38 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Psr\Http\Message\UriInterface as PsrUriInterface;
-use Zapheus\Bridge\Psr\Uri as BaseUri;
-use Zapheus\Http\Message\UriInterface;
+use Psr\Http\Message\UriInterface;
+use Zapheus\Bridge\Psr\Uri as Psr;
+use Zapheus\Contract\Http\Message\Uri as Contract;
 
 /**
- * Zapheus to PSR-07 URI Bridge
- *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Uri extends BaseUri implements PsrUriInterface
+class Uri extends Psr implements UriInterface
 {
     /**
      * Initializes the URI instance.
      *
-     * @param \Zapheus\Http\Message\UriInterface $uri
+     * @param \Zapheus\Contract\Http\Message\Uri $uri
      */
-    public function __construct(UriInterface $uri)
+    public function __construct(Contract $uri)
     {
-        $this->fragment = $uri->fragment();
+        $this->fragment = $uri->getFragment();
 
-        $this->host = $uri->host();
+        $this->host = $uri->getHost();
 
-        $this->path = $uri->path();
+        $this->path = $uri->getPath();
 
-        $this->port = $uri->port();
+        $this->port = $uri->getPort();
 
-        $this->query = $uri->query();
+        $this->query = $uri->getQuery();
 
-        $this->scheme = $uri->scheme();
+        $this->scheme = $uri->getScheme();
 
         $this->uri = $uri->__toString();
 
-        $this->user = $uri->user();
+        $this->user = $uri->getUserInfo();
     }
 }

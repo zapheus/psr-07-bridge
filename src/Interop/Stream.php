@@ -2,12 +2,10 @@
 
 namespace Zapheus\Bridge\Psr\Interop;
 
-use Zapheus\Bridge\Psr\Stream as BaseStream;
-use Zapheus\Http\Message\StreamInterface;
+use Zapheus\Bridge\Psr\Stream as Psr;
+use Zapheus\Contract\Http\Message\Stream as Contract;
 
 /**
- * Zapheus to PSR-07 Stream Bridge
- *
  * NOTE: This stream is a read-only stream since it cannot
  * return the resource from the stream of Zapheus. Thus,
  * methods such as "getMetadata", "getSize", "eof", "seek",
@@ -15,21 +13,22 @@ use Zapheus\Http\Message\StreamInterface;
  * write but only using the implemented Zapheus stream.
  *
  * @package Zapheus
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Stream extends BaseStream
+class Stream extends Psr
 {
     /**
-     * @var \Zapheus\Http\Message\StreamInterface
+     * @var \Zapheus\Contract\Http\Message\Stream
      */
     protected $zapheus;
 
     /**
      * Initializes the stream instance.
      *
-     * @param \Zapheus\Http\Message\StreamInterface $stream
+     * @param \Zapheus\Contract\Http\Message\Stream $stream
      */
-    public function __construct(StreamInterface $stream)
+    public function __construct(Contract $stream)
     {
         $this->zapheus = $stream;
 
@@ -50,18 +49,18 @@ class Stream extends BaseStream
      * Returns the remaining contents in a string
      *
      * @return string
-     *
      * @throws \RuntimeException
      */
     public function getContents()
     {
-        return $this->zapheus->contents();
+        return $this->zapheus->getContents();
     }
 
     /**
      * Reads data from the stream.
      *
-     * @param  integer $length
+     * @param integer $length
+     *
      * @return string
      */
     public function read($length)
@@ -72,6 +71,7 @@ class Stream extends BaseStream
     /**
      * Seeks to the beginning of the stream.
      *
+     * @return void
      * @throws \RuntimeException
      */
     public function rewind()
@@ -82,7 +82,8 @@ class Stream extends BaseStream
     /**
      * Writes data to the stream.
      *
-     * @param  string $string
+     * @param string $string
+     *
      * @return integer
      */
     public function write($string)
