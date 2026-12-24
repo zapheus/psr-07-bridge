@@ -2,9 +2,8 @@
 
 [![Latest Version on Packagist][ico-version]][link-packagist]
 [![Software License][ico-license]][link-license]
-[![Build Status][ico-travis]][link-travis]
-[![Coverage Status][ico-scrutinizer]][link-scrutinizer]
-[![Quality Score][ico-code-quality]][link-code-quality]
+[![Build Status][ico-build]][link-build]
+[![Coverage Status][ico-coverage]][link-coverage]
 [![Total Downloads][ico-downloads]][link-downloads]
 
 Converts [PSR-07](http://www.php-fig.org/psr/psr-7) packages to [Zapheus](https://github.com/zapheus/zapheus) HTTP messages and vice versa. Also contains an implementation of [PSR-07](http://www.php-fig.org/psr/psr-7).
@@ -17,7 +16,7 @@ Install `PSR-07 Bridge` via [Composer](https://getcomposer.org/):
 $ composer require zapheus/psr-07-bridge
 ```
 
-## Basic Usage
+## Basic usage
 
 ### PSR-07 to Zapheus
 
@@ -59,34 +58,26 @@ $request = new ServerRequest($zapheus);
 
 ## Changelog
 
-Please see [CHANGELOG][link-changelog] for more information what has changed recently.
+Please see [CHANGELOG][link-changelog] for more recent changes and latest updates.
 
-## Testing
+## Contributing
 
-``` bash
-$ composer test
-```
-
-## Credits
-
-- [All contributors][link-contributors]
+See [CONTRIBUTING][link-contributing] on how to contribute to the project.
 
 ## License
 
 The MIT License (MIT). Please see [LICENSE][link-license] for more information.
 
-[ico-code-quality]: https://img.shields.io/scrutinizer/g/zapheus/psr-07-bridge.svg?style=flat-square
+[ico-build]: https://img.shields.io/github/actions/workflow/status/zapheus/psr-07-bridge/build.yml?style=flat-square
+[ico-coverage]: https://img.shields.io/codecov/c/github/zapheus/psr-07-bridge?style=flat-square
 [ico-downloads]: https://img.shields.io/packagist/dt/zapheus/psr-07-bridge.svg?style=flat-square
 [ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
-[ico-scrutinizer]: https://img.shields.io/scrutinizer/coverage/g/zapheus/psr-07-bridge.svg?style=flat-square
-[ico-travis]: https://img.shields.io/travis/zapheus/psr-07-bridge/master.svg?style=flat-square
 [ico-version]: https://img.shields.io/packagist/v/zapheus/psr-07-bridge.svg?style=flat-square
 
+[link-build]: https://github.com/zapheus/psr-07-bridge/actions
 [link-changelog]: https://github.com/zapheus/psr-07-bridge/blob/master/CHANGELOG.md
-[link-code-quality]: https://scrutinizer-ci.com/g/zapheus/psr-07-bridge
-[link-contributors]: https://github.com/zapheus/psr-07-bridge/contributors
+[link-contributing]: https://github.com/zapheus/psr-07-bridge/blob/master/CONTRIBUTING.md
+[link-coverage]: https://app.codecov.io/gh/zapheus/psr-07-bridge
 [link-downloads]: https://packagist.org/packages/zapheus/psr-07-bridge
 [link-license]: https://github.com/zapheus/psr-07-bridge/blob/master/LICENSE.md
 [link-packagist]: https://packagist.org/packages/zapheus/psr-07-bridge
-[link-scrutinizer]: https://scrutinizer-ci.com/g/zapheus/psr-07-bridge/code-structure
-[link-travis]: https://travis-ci.org/zapheus/psr-07-bridge
