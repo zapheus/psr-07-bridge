@@ -1,5 +1,21 @@
 parameters:
+  reportUnmatchedIgnoredErrors: false
+  bootstrapFiles:
+    - src/Aliases.php
   level: 10
   paths:
     - src
     - tests
+  excludePaths:
+    analyse:
+      - src/V1
+      - src/V2
+  ignoreErrors:
+    - '#^Call to function method_exists\(\) with ReflectionMethod and ''hasReturnType'' will always evaluate to true\.$#'
+    - '#^Parameter \#1 \$code of method Psr\\Http\\Message\\ResponseInterface\:\:withStatus\(\) expects int, string given\.$#'
+    - '#^Parameter \#1 \$data of method Psr\\Http\\Message\\ServerRequestInterface\:\:withParsedBody\(\) expects array\|object\|null, int given\.$#'
+    - '#^Parameter \#1 \$data of method Psr\\Http\\Message\\ServerRequestInterface\:\:withParsedBody\(\) expects array\|object\|null, string given\.$#'
+    - '#^Parameter \#1 \$host of method Psr\\Http\\Message\\UriInterface\:\:withHost\(\) expects string, array given\.$#'
+    - '#^Parameter \#1 \$method of method Psr\\Http\\Message\\RequestInterface\:\:withMethod\(\) expects string, array given\.$#'
+    - '#^Parameter \#1 \$path of method Psr\\Http\\Message\\UriInterface\:\:withPath\(\) expects string, array given\.$#'
+    - '#^Parameter \#1 \$query of method Psr\\Http\\Message\\UriInterface\:\:withQuery\(\) expects string, array given\.$#'

@@ -4,58 +4,42 @@ namespace Zapheus\Bridge\Psr;
 
 use Psr\Http\Message\UriInterface;
 
+Version::register('Uri');
+
 /**
+ * @property string       $fragment
+ * @property string       $host
+ * @property string       $pass
+ * @property string       $path
+ * @property integer|null $port
+ * @property string       $query
+ * @property string       $scheme
+ * @property string       $uri
+ * @property string       $user
+ *
+ * @method string                         __toString()
+ * @method string                         getAuthority()
+ * @method string                         getFragment()
+ * @method string                         getHost()
+ * @method string                         getPath()
+ * @method integer|null                   getPort()
+ * @method string                         getQuery()
+ * @method string                         getScheme()
+ * @method string                         getUserInfo()
+ * @method \Psr\Http\Message\UriInterface withFragment(string $fragment)
+ * @method \Psr\Http\Message\UriInterface withHost(string $host)
+ * @method \Psr\Http\Message\UriInterface withPath(string $path)
+ * @method \Psr\Http\Message\UriInterface withPort(?integer $port)
+ * @method \Psr\Http\Message\UriInterface withQuery(string $query)
+ * @method \Psr\Http\Message\UriInterface withScheme(string $scheme)
+ * @method \Psr\Http\Message\UriInterface withUserInfo(string $user, ?string $password = null)
+ *
  * @package Zapheus
  *
  * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class Uri implements UriInterface
+class Uri extends PsrUri implements UriInterface
 {
-    /**
-     * @var string
-     */
-    protected $fragment = '';
-
-    /**
-     * @var string
-     */
-    protected $host = '';
-
-    /**
-     * @var string
-     */
-    protected $pass = '';
-
-    /**
-     * @var string
-     */
-    protected $path = '';
-
-    /**
-     * @var integer|null
-     */
-    protected $port = null;
-
-    /**
-     * @var string
-     */
-    protected $query = '';
-
-    /**
-     * @var string
-     */
-    protected $scheme = '';
-
-    /**
-     * @var string
-     */
-    protected $uri = '';
-
-    /**
-     * @var string
-     */
-    protected $user = '';
-
     /**
      * Initializes the URI instance.
      *
@@ -67,258 +51,31 @@ class Uri implements UriInterface
 
         foreach ($parts as $key => $value)
         {
-            $key === 'user' && $this->user = $value;
+            if ($key === 'user')
+            {
+                $this->user = $value;
+
+                continue;
+            }
+
+            if ($key === 'host')
+            {
+                $this->host = strtolower($value);
+
+                continue;
+            }
+
+            if ($key === 'path')
+            {
+                /** @var string */
+                $value = preg_replace('#^/+#', '/', $value);
+
+                $this->path = $value;
+
+                continue;
+            }
 
             $this->$key = $value;
         }
-
-        $this->uri = $uri;
-    }
-
-    /**
-     * Return the string representation as a URI reference.
-     *
-     * @return string
-     */
-    public function __toString()
-    {
-        return $this->uri;
-    }
-
-    /**
-     * Retrieves the authority component of the URI.
-     *
-     * @return string
-     */
-    public function getAuthority()
-    {
-        $authority = $this->host;
-
-        if ($this->host !== '' && $this->user !== null)
-        {
-            $authority = $this->user . '@' . $authority;
-
-            $authority = $authority . ':' . $this->port;
-        }
-
-        return $authority;
-    }
-
-    /**
-     * Retrieves the fragment component of the URI.
-     *
-     * @return string
-     */
-    public function getFragment()
-    {
-        return $this->fragment;
-    }
-
-    /**
-     * Retrieves the host component of the URI.
-     *
-     * @return string
-     */
-    public function getHost()
-    {
-        return $this->host;
-    }
-
-    /**
-     * Retrieves the path component of the URI.
-     *
-     * @return string
-     */
-    public function getPath()
-    {
-        return $this->path;
-    }
-
-    /**
-     * Retrieves the port component of the URI.
-     *
-     * @return integer|null
-     */
-    public function getPort()
-    {
-        return $this->port;
-    }
-
-    /**
-     * Retrieves the query string of the URI.
-     *
-     * @return string
-     */
-    public function getQuery()
-    {
-        return $this->query;
-    }
-
-    /**
-     * Retrieves the scheme component of the URI.
-     *
-     * @return string
-     */
-    public function getScheme()
-    {
-        return $this->scheme;
-    }
-
-    /**
-     * Retrieves the user information component of the URI.
-     *
-     * @return string
-     */
-    public function getUserInfo()
-    {
-        return $this->user;
-    }
-
-    /**
-     * Returns an instance with the specified URI fragment.
-     *
-     * @param string $fragment
-     *
-     * @return static
-     */
-    public function withFragment($fragment)
-    {
-        $new = clone $this;
-
-        $new->fragment = $fragment;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified host.
-     *
-     * @param string $host
-     *
-     * @return static
-     * @throws \InvalidArgumentException
-     */
-    public function withHost($host)
-    {
-        // TODO: Add \InvalidArgumentException
-
-        $new = clone $this;
-
-        $new->host = $host;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified path.
-     *
-     * @param string $path
-     *
-     * @return static
-     * @throws \InvalidArgumentException
-     */
-    public function withPath($path)
-    {
-        // TODO: Add \InvalidArgumentException
-
-        $new = clone $this;
-
-        $new->path = $path;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified port.
-     *
-     * @param integer|null $port
-     *
-     * @return static
-     * @throws \InvalidArgumentException
-     */
-    public function withPort($port)
-    {
-        // TODO: Add \InvalidArgumentException
-
-        $new = clone $this;
-
-        $new->port = $port;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified query string.
-     *
-     * @param string $query
-     *
-     * @return static
-     * @throws \InvalidArgumentException
-     */
-    public function withQuery($query)
-    {
-        // TODO: Add \InvalidArgumentException
-
-        $new = clone $this;
-
-        $new->query = $query;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified scheme.
-     *
-     * @param string $scheme
-     *
-     * @return static
-     * @throws \InvalidArgumentException
-     */
-    public function withScheme($scheme)
-    {
-        // TODO: Add \InvalidArgumentException
-
-        $new = clone $this;
-
-        $new->scheme = $scheme;
-
-        return $new;
-    }
-
-    /**
-     * Returns an instance with the specified user information.
-     *
-     * @param string      $user
-     * @param string|null $password
-     *
-     * @return static
-     */
-    public function withUserInfo($user, $password = null)
-    {
-        $new = clone $this;
-
-        $new->user = $user . ':' . $password;
-
-        return $new;
-    }
-
-    /**
-     * Generates a \Psr\Http\Message\UriInterface from server variables.
-     *
-     * @param array<string, string> $server
-     *
-     * @return \Psr\Http\Message\UriInterface
-     */
-    public static function instance(array $server)
-    {
-        $secure = isset($server['HTTPS']) ? $server['HTTPS'] : 'off';
-
-        $http = $secure === 'off' ? 'http' : 'https';
-
-        $url = $http . '://' . $server['SERVER_NAME'];
-
-        $url .= $server['SERVER_PORT'];
-
-        return new Uri($url . $server['REQUEST_URI']);
     }
 }

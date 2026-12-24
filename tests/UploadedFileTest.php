@@ -1,0 +1,226 @@
+<?php
+
+namespace Zapheus\Bridge\Psr;
+
+/**
+ * @package Zapheus
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
+ */
+class UploadedFileTest extends Testcase
+{
+    /**
+     * @var \Psr\Http\Message\UploadedFileInterface
+     */
+    protected $self;
+
+    /**
+     * @return void
+     */
+    public function test_failed_if_file_moved_twice()
+    {
+        $root = __DIR__ . '/Fixture';
+
+        $target = $root . '/Templates/new.php';
+
+        // Move the file to the target path first ---
+        $this->self->moveTo($target);
+
+        file_exists($target) && unlink($target);
+        // ------------------------------------------
+
+        $expect = 'RuntimeException';
+
+        $this->doExpectException($expect);
+
+        // Attempt to move the same file again ---
+        $this->self->moveTo($target);
+        // ---------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_failed_if_move_target_empty()
+    {
+        $expect = 'InvalidArgumentException';
+
+        $this->doExpectException($expect);
+
+        // Attempt to move to an empty target path ---
+        $this->self->moveTo('');
+        // -------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_failed_if_move_upload_error()
+    {
+        // Create an uploaded file with an error code ---
+        $root = __DIR__ . '/Fixture';
+
+        $filepath = $root . '/Templates/file-test.php';
+        // ----------------------------------------------
+
+        $self = new UploadedFile($filepath, 400, UPLOAD_ERR_NO_FILE, 'test.php', 'text/plain');
+
+        // Attempt to move a file with an upload error ---
+        $expect = 'RuntimeException';
+
+        $this->doExpectException($expect);
+
+        $self->moveTo($root . '/Templates/test.php');
+        // -----------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_failed_if_stream_after_move()
+    {
+        $root = __DIR__ . '/Fixture';
+
+        $target = $root . '/Templates/new.php';
+
+        // Move the file to the target path first ---
+        $this->self->moveTo($target);
+
+        file_exists($target) && unlink($target);
+        // ------------------------------------------
+
+        // Attempt to get the stream after moving ---
+        $expect = 'RuntimeException';
+
+        $this->doExpectException($expect);
+
+        $this->self->getStream();
+        // ------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_file_error_found()
+    {
+        $expect = UPLOAD_ERR_OK;
+
+        // Verify the file error code is returned ---
+        $actual = $this->self->getError();
+
+        $this->assertEquals($expect, $actual);
+        // ------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_file_moved()
+    {
+        $root = __DIR__ . '/Fixture';
+
+        // Move the uploaded file to the target path ---
+        $target = $root . '/Templates/new.php';
+
+        $this->self->moveTo($target);
+        // ---------------------------------------------
+
+        // Verify the file was moved successfully ---
+        $this->assertFileExists($target);
+
+        file_exists($target) && unlink($target);
+        // -----------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_file_name_found()
+    {
+        $expect = 'file-test.php';
+
+        // Verify the client filename is returned ---
+        $actual = $this->self->getClientFilename();
+
+        $this->assertEquals($expect, $actual);
+        // ------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_file_size_found()
+    {
+        $expect = 400;
+
+        // Verify the file size is returned correctly ---
+        $actual = $this->self->getSize();
+
+        $this->assertEquals($expect, $actual);
+        // ----------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_media_type_found()
+    {
+        $expect = 'text/plain';
+
+        // Verify the media type is returned correctly ---
+        $actual = $this->self->getClientMediaType();
+
+        $this->assertEquals($expect, $actual);
+        // -----------------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_move_to_accepts_relative_path()
+    {
+        $root = __DIR__ . '/Fixture';
+
+        chdir($root . '/Templates');
+
+        $target = 'new.php';
+
+        $this->self->moveTo($target);
+
+        chdir(__DIR__);
+
+        $targetPath = $root . '/Templates/' . $target;
+
+        $this->assertFileExists($targetPath);
+
+        file_exists($targetPath) && unlink($targetPath);
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_stream_body_found()
+    {
+        $expect = 'Zapheus\Bridge\Psr\Stream';
+
+        // Verify the stream body is returned ----
+        $actual = $this->self->getStream();
+
+        $this->assertInstanceOf($expect, $actual);
+        // ---------------------------------------
+    }
+
+    /**
+     * @return void
+     */
+    protected function doSetUp()
+    {
+        $root = __DIR__ . '/Fixture';
+
+        $filepath = $root . '/Templates/file-test.php';
+
+        file_put_contents($filepath, 'Hello world');
+
+        $this->self = new UploadedFile($filepath, 400, 0, 'file-test.php', 'text/plain');
+    }
+}
